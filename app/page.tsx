@@ -221,10 +221,14 @@ export default function Home() {
               then explore the stays that are currently listed there.
             </p>
 
-            <div
-              className="sg-grid sg-3"
-              style={{ marginTop: 18 }}
+            <p
+              style={{
+                marginTop: 18,
+                lineHeight: 1.8,
+                fontSize: 13,
+              }}
             >
+              <strong>Explore by neighbourhood:</strong>{" "}
               {[
                 ["Uzan Bazar", "uzan-bazar"],
                 ["Paltan Bazar", "paltan-bazar"],
@@ -233,23 +237,23 @@ export default function Home() {
                 ["Chandmari", "chandmari"],
                 ["Panjabari", "panjabari"],
                 ["Six Mile", "six-mile"],
-              ].map(([name, slug]) => (
-                <Link
-                  key={slug}
-                  href={`/guwahati/${slug}`}
-                  className="sg-card"
-                  style={{ padding: 18 }}
-                >
-                  <span className="sg-kicker">Guwahati</span>
-                  <h3 style={{ fontSize: 18, margin: "9px 0 5px" }}>
-                    Homestays in {name}
-                  </h3>
-                  <span className="sg-muted">
-                    Explore the neighbourhood →
-                  </span>
-                </Link>
+              ].map(([name, slug], index) => (
+                <span key={slug}>
+                  {index > 0 && " · "}
+                  <Link
+                    href={`/guwahati/${slug}`}
+                    style={{
+                      fontWeight: 750,
+                      color: "#176d63",
+                      textDecoration: "underline",
+                      textUnderlineOffset: 3,
+                    }}
+                  >
+                    {name}
+                  </Link>
+                </span>
               ))}
-            </div>
+            </p>
           </section>
 
           {/* ------------------------------------------------
