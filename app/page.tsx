@@ -90,18 +90,18 @@ export default function Home() {
             </span>
 
             <h1 className="sg-title">
-              Stay local.
+              Homestays in Guwahati
               <br />
 
               <span style={{ color: "#f2bf45" }}>
-                Feel Guwahati.
+                Stay local. Feel Guwahati.
               </span>
             </h1>
 
             <p className="sg-sub">
-              A calmer way to find a place to stay —
-              handpicked homes, real local hosts and
-              neighbourhoods worth discovering.
+              Discover comfortable homestays across Guwahati, Assam —
+              handpicked homes, local hosts and neighbourhoods worth
+              discovering.
             </p>
 
             <div
@@ -182,6 +182,71 @@ export default function Home() {
                   </p>
 
                   <b>Explore →</b>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* ------------------------------------------------
+              GUWAHATI HOMESTAY GUIDE
+          ------------------------------------------------ */}
+
+          <section className="sg-section">
+            <span className="sg-kicker">Guwahati stay guide</span>
+
+            <h2
+              className="sg-title-sm"
+              style={{ marginTop: 12 }}
+            >
+              Find a homestay in Guwahati that fits your trip
+            </h2>
+
+            <p
+              className="sg-muted"
+              style={{ maxWidth: 860, marginTop: 12, lineHeight: 1.8 }}
+            >
+              StayGuwahati helps travellers discover homestays across
+              Guwahati, Assam, with local areas and individual stays in one
+              place. Explore neighbourhoods such as Uzan Bazar, Paltan Bazar,
+              Ganeshguri, Maligaon, Chandmari, Panjabari and Six Mile to
+              compare the local setting, nearby places and available stays.
+            </p>
+
+            <p
+              className="sg-muted"
+              style={{ maxWidth: 860, marginTop: 10, lineHeight: 1.8 }}
+            >
+              Each neighbourhood guide provides local information and links
+              to available properties, so you can choose an area first and
+              then explore the stays that are currently listed there.
+            </p>
+
+            <div
+              className="sg-grid sg-3"
+              style={{ marginTop: 18 }}
+            >
+              {[
+                ["Uzan Bazar", "uzan-bazar"],
+                ["Paltan Bazar", "paltan-bazar"],
+                ["Ganeshguri", "ganeshguri"],
+                ["Maligaon", "maligaon"],
+                ["Chandmari", "chandmari"],
+                ["Panjabari", "panjabari"],
+                ["Six Mile", "six-mile"],
+              ].map(([name, slug]) => (
+                <Link
+                  key={slug}
+                  href={`/guwahati/${slug}`}
+                  className="sg-card"
+                  style={{ padding: 18 }}
+                >
+                  <span className="sg-kicker">Guwahati</span>
+                  <h3 style={{ fontSize: 18, margin: "9px 0 5px" }}>
+                    Homestays in {name}
+                  </h3>
+                  <span className="sg-muted">
+                    Explore the neighbourhood →
+                  </span>
                 </Link>
               ))}
             </div>
