@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import PageShell from "./components/layout/PageShell";
 
 const API = (
@@ -10,16 +10,12 @@ const API = (
   "https://stayguwahati-backend.onrender.com"
 ).replace(/\/$/, "");
 
-const img = (v: any) =>
-  !v
+const imageUrl = (value: any) =>
+  !value
     ? ""
-    : /^https?:\/\//.test(v)
-      ? v
-      : `${API}${String(v).startsWith("/") ? "" : "/"}${v}`;
-
-/* -------------------------------------------------------
-   HOMEPAGE JSON-LD
-------------------------------------------------------- */
+    : /^https?:\/\//.test(value)
+      ? value
+      : `${API}${String(value).startsWith("/") ? "" : "/"}${value}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -29,13 +25,9 @@ const jsonLd = {
       "@id": "https://stayguwahati.in/#website",
       url: "https://stayguwahati.in/",
       name: "StayGuwahati",
-      description:
-        "Discover handpicked homestays in Guwahati with trusted local hosts.",
-      publisher: {
-        "@id": "https://stayguwahati.in/#organization",
-      },
+      description: "Discover homestays in Guwahati with local hosts.",
+      publisher: { "@id": "https://stayguwahati.in/#organization" },
     },
-
     {
       "@type": "Organization",
       "@id": "https://stayguwahati.in/#organization",
@@ -51,304 +43,218 @@ const jsonLd = {
   ],
 };
 
+const neighbourhoods = [
+  ["Uzan Bazar", "uzan-bazar"],
+  ["Paltan Bazar", "paltan-bazar"],
+  ["Ganeshguri", "ganeshguri"],
+  ["Maligaon", "maligaon"],
+  ["Chandmari", "chandmari"],
+  ["Panjabari", "panjabari"],
+  ["Six Mile", "six-mile"],
+];
+
+function PropertyCard({ property }: { property: any }) {
+  const id = property._id || property.id;
+  const title = property.title || property.name || "Local homestay";
+  const locality =
+    property.locality || property.location || property.area || "Guwahati, Assam";
+  const firstImage = Array.isArray(property.images)
+    ? property.images[0]
+    : property.images || property.image;
+  const price = Number(property.pricePerNight || property.price || 0);
+
+  return (
+    <Link href={`/properties/${id}`} className="sg-home-stay-card">
+      <div className="sg-home-stay-photo">
+        {firstImage ? (
+          <img src={imageUrl(firstImage)} alt={title} loading="lazy" />
+        ) : (
+          <div className="sg-home-photo-placeholder">
+            <span aria-hidden="true">⌂</span>
+            <small>StayGuwahati</small>
+          </div>
+        )}
+        <span className="sg-home-photo-tag">Local stay</span>
+      </div>
+      <div className="sg-home-stay-info">
+        <h3>{title}</h3>
+        <p className="sg-home-stay-location">
+          <span aria-hidden="true">⌖</span> {locality}
+        </p>
+        <div className="sg-home-stay-bottom">
+          <strong>
+            ₹{price.toLocaleString("en-IN")} <small>/ night</small>
+          </strong>
+          <span className="sg-home-view-link">View stay <span aria-hidden="true">→</span></span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
 export default function Home() {
   const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [location, setLocation] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
     fetch(`${API}/api/homestays`)
-      .then((r) => r.json())
-      .then((x) =>
-        setItems(
-          Array.isArray(x)
-            ? x
-            : x.data || x.homestays || []
-        )
-      )
-      .catch(() => {});
+      .then((response) => {
+        if (!response.ok) throw new Error("Could not load homestays");
+        return response.json();
+      })
+      .then((result) => {
+        const properties = Array.isArray(result)
+          ? result
+          : result?.data || result?.homestays || [];
+        if (!cancelled) setItems(Array.isArray(properties) ? properties : []);
+      })
+      .catch((error) => console.error("Homepage homestays:", error))
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const featured = useMemo(() => items.slice(0, 6), [items]);
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = location.trim();
+    window.location.href = value
+      ? `/explore?locality=${encodeURIComponent(value)}`
+      : "/explore";
+  };
 
   return (
     <>
-      {/* SEO Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <PageShell>
-        <div className="sg-container sg-page">
-
-          {/* ------------------------------------------------
-              HERO
-          ------------------------------------------------ */}
-
-          <section className="sg-hero">
-            <span className="sg-kicker">
-              Made for Guwahati
-            </span>
-
-            <h1 className="sg-title">
-              Homestays in Guwahati
-              <br />
-
-              <span style={{ color: "#f2bf45" }}>
-                Stay local. Feel Guwahati.
-              </span>
-            </h1>
-
-            <p className="sg-sub">
-              Discover comfortable homestays across Guwahati, Assam —
-              handpicked homes, local hosts and neighbourhoods worth
-              discovering.
-            </p>
-
-            <div
-              style={{
-                display: "flex",
-                gap: 12,
-                flexWrap: "wrap",
-                marginTop: 24,
-              }}
-            >
-              <Link
-                className="sg-btn sg-primary"
-                href="/explore"
-              >
-                Discover stays →
-              </Link>
-
-              <Link
-                className="sg-btn sg-soft"
-                href="/map"
-              >
-                Explore by map
-              </Link>
+        <main className="sg-home-redesign">
+          {/* Compact search-led hero: stays remain the first priority. */}
+          <section className="sg-home-hero">
+            <div className="sg-home-hero-inner">
+              <span className="sg-home-eyebrow">YOUR LOCAL STAY PLATFORM</span>
+              <h1>Find your homestay<br /><span>in Guwahati.</span></h1>
+              <p>Comfortable homes. Local hosts. A better way to explore the city.</p>
+              <form className="sg-home-search" onSubmit={handleSearch}>
+                <label className="sg-home-search-field">
+                  <span aria-hidden="true">⌖</span>
+                  <input
+                    value={location}
+                    onChange={(event) => setLocation(event.target.value)}
+                    placeholder="Search area or neighbourhood"
+                    aria-label="Search by area or neighbourhood"
+                  />
+                </label>
+                <button type="submit">Search stays <span aria-hidden="true">→</span></button>
+              </form>
+              <div className="sg-home-trustline">
+                <span>✓ Local discovery</span>
+                <span>✓ Direct property details</span>
+                <span>✓ Guwahati focused</span>
+              </div>
             </div>
+            <div className="sg-home-hero-orb sg-home-hero-orb-one" />
+            <div className="sg-home-hero-orb sg-home-hero-orb-two" />
           </section>
 
-          {/* ------------------------------------------------
-              LOCAL DISCOVERY
-          ------------------------------------------------ */}
+          {/* Featured homestays now appear immediately after the search. */}
+          <section className="sg-home-featured" id="featured-stays">
+            <div className="sg-home-section-heading">
+              <div>
+                <span className="sg-home-section-kicker">STAY SOMEWHERE LOCAL</span>
+                <h2>Featured homestays</h2>
+                <p>Explore places to stay across Guwahati.</p>
+              </div>
+              <Link href="/explore" className="sg-home-see-all">
+                View all stays <span aria-hidden="true">→</span>
+              </Link>
+            </div>
 
-          <section className="sg-section">
-            <span className="sg-kicker">
-              Local discovery
-            </span>
-
-            <h2
-              className="sg-title-sm"
-              style={{ marginTop: 12 }}
-            >
-              Choose your side of Guwahati
-            </h2>
-
-            <div
-              className="sg-grid sg-3"
-              style={{ marginTop: 18 }}
-            >
-              {[
-                "Uzan Bazar",
-                "Paltan Bazar",
-                "Ganeshguri",
-                "Maligaon",
-                "Chandmari",
-                "Panjabari",
-                "Six Mile",
-              ].map((x, i) => (
-                <Link
-                  key={x}
-                  href={`/guwahati/${x.toLowerCase().replaceAll(" ", "-")}`}
-                  className="sg-card"
-                  style={{ padding: 24 }}
-                >
-                  <div className="sg-kicker">
-                    Neighbourhood {(i + 1).toString().padStart(2, "0")}
+            {loading ? (
+              <div className="sg-home-stay-grid" aria-label="Loading homestays">
+                {[1, 2].map((item) => (
+                  <div className="sg-home-skeleton" key={item}>
+                    <div />
+                    <span />
+                    <span />
                   </div>
+                ))}
+              </div>
+            ) : featured.length ? (
+              <div className="sg-home-stay-grid">
+                {featured.map((property) => (
+                  <PropertyCard
+                    key={property._id || property.id || property.title}
+                    property={property}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="sg-home-empty">
+                <span aria-hidden="true">⌂</span>
+                <div>
+                  <strong>New homestays are on the way</strong>
+                  <p>Browse the explore page to see the latest listings as they become available.</p>
+                </div>
+                <Link href="/explore">Explore stays →</Link>
+              </div>
+            )}
+          </section>
 
-                  <h3
-                    style={{
-                      fontSize: 25,
-                      margin: "14px 0 6px",
-                    }}
-                  >
-                    {x}
-                  </h3>
-
-                  <p className="sg-muted">
-                    Discover stays, food and local
-                    character.
-                  </p>
-
-                  <b>Explore →</b>
+          {/* Secondary discovery content moved below the listings. */}
+          <section className="sg-home-neighbourhoods">
+            <div className="sg-home-section-heading">
+              <div>
+                <span className="sg-home-section-kicker">EXPLORE THE CITY</span>
+                <h2>Choose your side of Guwahati</h2>
+                <p>Find a neighbourhood that fits your trip.</p>
+              </div>
+            </div>
+            <div className="sg-home-neighbourhood-list">
+              {neighbourhoods.map(([name, slug]) => (
+                <Link href={`/guwahati/${slug}`} key={slug}>
+                  <span>{name}</span><span aria-hidden="true">↗</span>
                 </Link>
               ))}
             </div>
           </section>
 
-          {/* ------------------------------------------------
-              GUWAHATI HOMESTAY GUIDE
-          ------------------------------------------------ */}
-
-          <section className="sg-section">
-            <span className="sg-kicker">Guwahati stay guide</span>
-
-            <h2
-              className="sg-title-sm"
-              style={{ marginTop: 12 }}
-            >
-              Find a homestay in Guwahati that fits your trip
-            </h2>
-
-            <p
-              className="sg-muted"
-              style={{ maxWidth: 860, marginTop: 12, lineHeight: 1.8 }}
-            >
-              StayGuwahati helps travellers discover homestays across
-              Guwahati, Assam, with local areas and individual stays in one
-              place. Explore neighbourhoods such as Uzan Bazar, Paltan Bazar,
-              Ganeshguri, Maligaon, Chandmari, Panjabari and Six Mile to
-              compare the local setting, nearby places and available stays.
-            </p>
-
-            <p
-              className="sg-muted"
-              style={{ maxWidth: 860, marginTop: 10, lineHeight: 1.8 }}
-            >
-              Each neighbourhood guide provides local information and links
-              to available properties, so you can choose an area first and
-              then explore the stays that are currently listed there.
-            </p>
-
-            <p
-              style={{
-                marginTop: 18,
-                lineHeight: 1.8,
-                fontSize: 13,
-              }}
-            >
-              <strong>Explore by neighbourhood:</strong>{" "}
-              {[
-                ["Uzan Bazar", "uzan-bazar"],
-                ["Paltan Bazar", "paltan-bazar"],
-                ["Ganeshguri", "ganeshguri"],
-                ["Maligaon", "maligaon"],
-                ["Chandmari", "chandmari"],
-                ["Panjabari", "panjabari"],
-                ["Six Mile", "six-mile"],
-              ].map(([name, slug], index) => (
-                <span key={slug}>
-                  {index > 0 && " · "}
-                  <Link
-                    href={`/guwahati/${slug}`}
-                    style={{
-                      fontWeight: 750,
-                      color: "#176d63",
-                      textDecoration: "underline",
-                      textUnderlineOffset: 3,
-                    }}
-                  >
-                    {name}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          </section>
-
-          {/* ------------------------------------------------
-              VERIFIED STAYS
-          ------------------------------------------------ */}
-
-          <section className="sg-section">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 20,
-                alignItems: "end",
-                flexWrap: "wrap",
-              }}
-            >
-              <div>
-                <span className="sg-kicker">
-                  Verified stays
-                </span>
-
-                <h2
-                  className="sg-title-sm"
-                  style={{ marginTop: 12 }}
-                >
-                  Places with a local story
-                </h2>
-              </div>
-
-              <Link
-                className="sg-btn sg-dark"
-                href="/explore"
-              >
-                See all stays
-              </Link>
+          <section className="sg-home-guide">
+            <div>
+              <span className="sg-home-section-kicker">PLAN A BETTER STAY</span>
+              <h2>Discover Guwahati with a local perspective.</h2>
             </div>
-
-            <div
-              className="sg-grid sg-3"
-              style={{ marginTop: 20 }}
-            >
-              {items.slice(0, 6).map((p: any) => {
-                const propertyId = p._id || p.id;
-
-                return (
-                  <Link
-                    key={propertyId}
-                    href={`/properties/${propertyId}`}
-                    className="sg-card sg-property"
-                  >
-                    <div className="sg-property-img">
-                      {(p.images?.[0] || p.image) && (
-                        <img
-                          src={img(
-                            p.images?.[0] || p.image
-                          )}
-                          alt={
-                            p.title ||
-                            p.name ||
-                            "Stay"
-                          }
-                        />
-                      )}
-                    </div>
-
-                    <div className="sg-property-body">
-                      <h3 className="sg-property-title">
-                        {p.title ||
-                          p.name ||
-                          "Local stay"}
-                      </h3>
-
-                      <p className="sg-muted">
-                        {p.locality ||
-                          p.location ||
-                          "Guwahati, Assam"}
-                      </p>
-
-                      <b>
-                        ₹
-                        {Number(
-                          p.pricePerNight ||
-                            p.price ||
-                            0
-                        ).toLocaleString("en-IN")}{" "}
-                        / night
-                      </b>
-                    </div>
-                  </Link>
-                );
-              })}
+            <p>
+              StayGuwahati brings local homestays and neighbourhood guides
+              together in one place. Compare areas such as Uzan Bazar, Paltan
+              Bazar, Ganeshguri, Maligaon, Chandmari, Panjabari and Six Mile,
+              then explore the individual properties currently listed.
+            </p>
+            <div className="sg-home-guide-links">
+              <Link href="/explore">Explore all stays</Link>
+              <Link href="/map">Explore the map</Link>
+              <Link href="/list-property">List your property</Link>
             </div>
           </section>
 
-        </div>
+          <nav className="sg-home-bottom-nav" aria-label="Quick navigation">
+            <Link href="/" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></Link>
+            <Link href="/explore"><span aria-hidden="true">⌕</span><small>Explore</small></Link>
+            <Link href="/wishlist"><span aria-hidden="true">♡</span><small>Wishlist</small></Link>
+            <Link href="/dashboard"><span aria-hidden="true">▣</span><small>Bookings</small></Link>
+            <Link href="/profile"><span aria-hidden="true">○</span><small>Account</small></Link>
+          </nav>
+        </main>
       </PageShell>
     </>
   );
