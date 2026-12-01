@@ -62,7 +62,7 @@ const localities = [
   'Bhangagarh', 'Borjhar', 'Chandmari', 'Christian Basti', 'Dispur',
   'Ganeshguri', 'Geetanagar', 'GS Road', 'Jalukbari', 'Kahilipara',
   'Kamakhya', 'Khanapara', 'Kharghuli', 'Lal Ganesh', 'Lokhra',
-  'Maligaon', 'Narengi', 'Paltan Bazar', 'Pan Bazar', 'Rehabari',
+  'Maligaon', 'Narengi', 'Paltan Bazar', 'Pan Bazar', 'Hatigaon',
   'Rukminigaon', 'Silpukhuri', 'Six Mile', 'Supermarket', 'Ulubari',
   'Uzan Bazar', 'Zoo Road'
 ];
