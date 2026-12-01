@@ -18,6 +18,8 @@ import {
   Phone,
   MessageSquare,
   Send,
+  FileUp,
+  LockKeyhole,
 } from 'lucide-react';
 
 const BACKEND_URL =
@@ -146,6 +148,9 @@ function BookingContent() {
   const [email, setEmail] = useState(profile.email || '');
   const [phone, setPhone] = useState(profile.phone || '');
   const [specialRequests, setSpecialRequests] = useState('');
+  const [identityDocumentType, setIdentityDocumentType] = useState('');
+  const [identityDocumentFile, setIdentityDocumentFile] = useState<File | null>(null);
+  const [identityConsent, setIdentityConsent] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -488,37 +493,55 @@ function BookingContent() {
       );
       return;
     }
+    if (!identityDocumentType) {
+      setError('Please choose your government-issued ID type.');
+      return;
+    }
+    if (!identityDocumentFile) {
+      setError('Please upload your ID document before submitting the booking.');
+      return;
+    }
+    if (!identityConsent) {
+      setError('Please confirm consent for secure ID verification.');
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'application/pdf'].includes(identityDocumentFile.type)) {
+      setError('Upload your ID as a JPG, PNG or PDF file.');
+      return;
+    }
+    if (identityDocumentFile.size > 5 * 1024 * 1024) {
+      setError('Your ID document must be 5 MB or smaller.');
+      return;
+    }
 
     setSubmitting(true);
 
     try {
       const currentProfile = readProfile();
 
+      const bookingForm = new FormData();
+      bookingForm.append('homestayId', property._id);
+      bookingForm.append('propertyId', property._id);
+      bookingForm.append('checkIn', checkIn);
+      bookingForm.append('checkOut', checkOut);
+      bookingForm.append('guests', String(guests));
+      bookingForm.append('fullName', fullName.trim());
+      bookingForm.append('email', email.trim());
+      bookingForm.append('phone', phone.trim());
+      bookingForm.append('specialRequests', specialRequests.trim());
+      bookingForm.append('roomTypeId', selectedRoomType ? String(selectedRoomType._id || selectedRoomType.id || '') : '');
+      bookingForm.append('userId', currentProfile?._id || currentProfile?.id || '');
+      bookingForm.append('identityDocumentType', identityDocumentType);
+      bookingForm.append('identityConsent', String(identityConsent));
+      bookingForm.append('identityDocument', identityDocumentFile);
+
       const response = await fetch(
         `${BACKEND_URL}/api/bookings`,
         {
           method: 'POST',
           cache: 'no-store',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            homestayId: property._id,
-            propertyId: property._id,
-            checkIn,
-            checkOut,
-            guests,
-            fullName: fullName.trim(),
-            email: email.trim(),
-            phone: phone.trim(),
-            specialRequests: specialRequests.trim(),
-            roomTypeId: selectedRoomType ? String(selectedRoomType._id || selectedRoomType.id || '') : null,
-            userId:
-              currentProfile?._id ||
-              currentProfile?.id ||
-              null,
-          }),
+          headers: { Accept: 'application/json' },
+          body: bookingForm,
         }
       );
 
@@ -864,6 +887,41 @@ function BookingContent() {
                     className="w-full rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-4 py-3.5 outline-none transition focus:border-[#1b7772]"
                   />
                 </label>
+
+                <div className="sm:col-span-2 rounded-2xl border border-[#d6e4e2] bg-[#f7fbfa] p-4 sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e4f1ee] text-[#1b7772]"><FileUp className="h-5 w-5" /></div>
+                    <div>
+                      <h3 className="text-sm font-black text-[#173c3a]">Guest identity verification *</h3>
+                      <p className="mt-1 text-xs leading-5 text-[#657674]">Upload one clear government-issued ID document for the host to verify your booking.</p>
+                    </div>
+                  </div>
+                  <label className="mt-4 block">
+                    <span className="mb-1.5 block text-xs font-bold text-[#506360]">ID document type *</span>
+                    <select required value={identityDocumentType} onChange={(e) => setIdentityDocumentType(e.target.value)} className="w-full rounded-xl border border-[#d6e4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#1b7772]">
+                      <option value="">Select an ID type</option>
+                      <option value="driving_licence">Driving Licence</option>
+                      <option value="voter_id">Voter ID</option>
+                      <option value="passport">Passport</option>
+                      <option value="masked_aadhaar">Masked Aadhaar</option>
+                      <option value="other_government_id">Other government-issued ID</option>
+                    </select>
+                  </label>
+                  <label className="mt-3 block">
+                    <span className="mb-1.5 block text-xs font-bold text-[#506360]">Upload ID document *</span>
+                    <input required type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onChange={(e) => setIdentityDocumentFile(e.target.files?.[0] || null)} className="block w-full rounded-xl border border-[#d6e4e2] bg-white p-3 text-xs text-[#506360] file:mr-3 file:rounded-lg file:border-0 file:bg-[#e4f1ee] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[#1b7772]" />
+                    <span className="mt-1 block text-[11px] text-[#83918f]">JPG, PNG or PDF · Maximum 5 MB · Upload a masked Aadhaar only, never an unmasked copy.</span>
+                  </label>
+                  {identityDocumentFile && <p className="mt-2 truncate text-xs font-semibold text-[#1b7772]">Selected: {identityDocumentFile.name}</p>}
+                  <div className="mt-3 flex items-start gap-2 rounded-xl bg-white p-3 text-[11px] leading-5 text-[#657674]">
+                    <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-[#1b7772]" />
+                    Your ID is encrypted and stored privately. It is visible only to the authorised host for this booking and is not shown as a public link.
+                  </div>
+                  <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-[#506360]">
+                    <input type="checkbox" required checked={identityConsent} onChange={(e) => setIdentityConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#1b7772]" />
+                    <span>I consent to StayGuwahati securely storing this document and sharing it with the authorised host solely for guest identity verification. The document is scheduled for deletion 90 days after checkout.</span>
+                  </label>
+                </div>
 
                 <label className="sm:col-span-2">
                   <span className="mb-1.5 flex items-center gap-2 text-xs font-bold text-[#506360]">
