@@ -215,11 +215,11 @@ function EditPropertyContent() {
 
     if (!files.length) return;
 
-    const availableSlots = Math.max(0, 8 - gallery.length);
+    const availableSlots = Math.max(0, 20 - gallery.length);
     const acceptedFiles = files.slice(0, availableSlots);
 
     if (acceptedFiles.length < files.length) {
-      setError('You can keep a maximum of 8 property photos.');
+      setError('You can keep a maximum of 20 property photos.');
     } else {
       setError('');
     }
@@ -654,7 +654,7 @@ function EditPropertyContent() {
                   <h2 className="mt-1 text-xl font-bold text-[#173f3a]">Curate your visual story</h2>
                   <p className="mt-1 text-sm text-[#71827d]">Your first photo becomes the cover. Drag or use arrows to reorder.</p>
                 </div>
-                <span className="w-fit rounded-full bg-[#e6f0ea] px-3 py-2 text-xs font-bold text-[#28655c]">{gallery.length}/8 photos</span>
+                <span className="w-fit rounded-full bg-[#e6f0ea] px-3 py-2 text-xs font-bold text-[#28655c]">{gallery.length}/20 photos</span>
               </div>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#28655c] px-4 py-4 text-sm font-bold text-white transition hover:bg-[#173f3a]"><ImageIcon className="h-4 w-4" />Choose photos<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={handlePhotoFiles} className="hidden" /></label>

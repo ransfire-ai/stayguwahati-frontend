@@ -13,7 +13,7 @@ const dictionary = {
     lPrice: 'PRICE PER NIGHT (₹)',
     lBathrooms: 'BATHROOMS',
     lAmenities: 'AMENITIES (WHAT THIS PLACE OFFERS)',
-    lImages: 'PROPERTY IMAGES (EXACTLY 4)',
+    lImages: 'PROPERTY IMAGES (4–20)',
     lHostName: 'FULL NAME',
     lHostPhone: 'PHONE NUMBER',
     lHostPhoto: 'HOST PROFILE PHOTO',
@@ -30,7 +30,7 @@ const dictionary = {
     lPrice: 'প্ৰতি ৰাতিৰ মূল্য (₹)',
     lBathrooms: 'বাথৰুম',
     lAmenities: 'সুবিধাসমূহ (এই স্থানত কি কি পোৱা যায়)',
-    lImages: 'সম্পত্তিৰ ছবি (ঠিক ৪ খন)',
+    lImages: 'সম্পত্তিৰ ছবি (৪–২০ খন)',
     lHostName: 'সম্পূৰ্ণ নাম',
     lHostPhone: 'ফোন নম্বৰ',
     lHostPhoto: 'হোষ্টৰ প্ৰফাইল ফটো',
@@ -47,7 +47,7 @@ const dictionary = {
     lPrice: 'प्रति रात्रि मूल्य (₹)',
     lBathrooms: 'बाथरूम',
     lAmenities: 'सुविधाएं (इस स्थान पर क्या उपलब्ध है)',
-    lImages: 'संपत्ति छवियां (ठीक 4)',
+    lImages: 'संपत्ति की तस्वीरें (4–20)',
     lHostName: 'पूरा नाम',
     lHostPhone: 'फोन नंबर',
     lHostPhoto: 'होस्ट प्रोफाइल फ़ोटो',
@@ -332,10 +332,9 @@ export default function ListPropertyPage() {
         return;
       }
 
-      // Property camera captures one photo at a time so the host can take
-      // four separate shots, just like the requested mobile workflow.
-      if (selectedFiles.length >= 4) {
-        setImageError('You already have exactly 4 images. Remove one before adding another.');
+      // Capture one property photo at a time, up to the 20-photo limit.
+      if (selectedFiles.length >= 20) {
+        setImageError('You can upload a maximum of 20 property photos.');
         closeCamera();
         return;
       }
@@ -345,11 +344,7 @@ export default function ListPropertyPage() {
       setPreviews((current) => [...current, previewUrl]);
 
       const total = selectedFiles.length + 1;
-      setImageError(
-        total < 4
-          ? `Please add ${4 - total} more image${4 - total === 1 ? '' : 's'}.`
-          : null
-      );
+      setImageError(total >= 4 ? null : `Please add at least ${4 - total} more image${4 - total === 1 ? '' : 's'}.`);
 
       closeCamera();
     }, 'image/jpeg', 0.9);
@@ -431,10 +426,10 @@ export default function ListPropertyPage() {
 
     if (files.length === 0) return;
 
-    const remainingSlots = 4 - selectedFiles.length;
+    const remainingSlots = 20 - selectedFiles.length;
 
     if (remainingSlots <= 0) {
-      setImageError('You already have exactly 4 images. Remove one before adding another.');
+      setImageError('You can upload a maximum of 20 property photos.');
       e.target.value = '';
       return;
     }
@@ -448,7 +443,7 @@ export default function ListPropertyPage() {
     const total = selectedFiles.length + filesToAdd.length;
 
     if (files.length > remainingSlots) {
-      setImageError('Only 4 property images are allowed. Extra images were not added.');
+      setImageError('Only 20 property images are allowed. Extra images were not added.');
     } else if (total < 4) {
       const remaining = 4 - total;
       setImageError(`Please add ${remaining} more image${remaining === 1 ? '' : 's'}.`);
@@ -469,9 +464,7 @@ export default function ListPropertyPage() {
     });
 
     const remaining = 4 - (selectedFiles.length - 1);
-    setImageError(
-      `Please add ${remaining} more image${remaining === 1 ? '' : 's'}.`
-    );
+    setImageError(remaining > 0 ? `Please add at least ${remaining} more image${remaining === 1 ? '' : 's'}.` : null);
   };
 
   const useCurrentLocation = () => {
@@ -550,8 +543,8 @@ export default function ListPropertyPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (selectedFiles.length !== 4) {
-      setImageError('You must select exactly 4 images.');
+    if (selectedFiles.length < 4 || selectedFiles.length > 20) {
+      setImageError('Please select at least 4 and no more than 20 property photos.');
       return;
     }
 
@@ -1084,7 +1077,7 @@ export default function ListPropertyPage() {
                 <button
                   type="button"
                   onClick={() => openPhotoPicker('property')}
-                  disabled={selectedFiles.length >= 4}
+                  disabled={selectedFiles.length >= 20}
                   className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#173f3a] hover:bg-[#28655c] text-white font-bold py-3 px-4 cursor-pointer transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   📷 <span>Add / choose property photos</span>
@@ -1103,8 +1096,7 @@ export default function ListPropertyPage() {
                 />
 
                 <p className="text-center text-gray-400 text-xs mt-3">
-                  Add exactly 4 property photos. One button gives you Camera, Photo Library and Files
-                  on Android, iPhone and desktop.
+                  Add 4–20 property photos. Use Camera, Photo Library or Files on your device.
                 </p>
 
                 {previews.length > 0 ? (
@@ -1136,7 +1128,7 @@ export default function ListPropertyPage() {
                         </button>
 
                         <span className="absolute bottom-1.5 left-1.5 bg-white/90 text-gray-700 text-[9px] font-bold rounded px-1.5 py-0.5">
-                          {idx + 1}/4
+                          {idx + 1}/20
                         </span>
                       </div>
                     ))}
@@ -1147,7 +1139,7 @@ export default function ListPropertyPage() {
                       📷
                     </div>
                     <p className="font-bold text-gray-800 text-sm mt-2">
-                      Add your 4 property photos
+                      Add at least 4 property photos
                     </p>
                     <p className="text-gray-400 text-xs mt-1">
                       Bedroom, living area, exterior and bathroom photos are recommended.
@@ -1164,7 +1156,7 @@ export default function ListPropertyPage() {
 
               {selectedFiles.length > 0 && !imageError && (
                 <p className="text-[#28655c] text-xs mt-1.5 font-semibold">
-                  ✓ {selectedFiles.length}/4 image(s) selected
+                  ✓ {selectedFiles.length}/20 photos selected (minimum 4)
                 </p>
               )}
             </div>
@@ -1387,7 +1379,7 @@ export default function ListPropertyPage() {
               <button
                 type="button"
                 onClick={choosePhotoCamera}
-                disabled={photoPickerTarget === 'property' && selectedFiles.length >= 4}
+                disabled={photoPickerTarget === 'property' && selectedFiles.length >= 20}
                 className="w-full flex items-center gap-3 rounded-xl border border-[#b8d2c8] bg-[#e7f0eb] hover:bg-[#dceae4] px-4 py-3 text-left transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="text-2xl">📷</span>
