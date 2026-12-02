@@ -30,6 +30,6 @@ export default function robots(): MetadataRoute.Robots {
       ],
     },
 
-    sitemap: 'https://stayguwahati.in/sitemap.xml',
+    sitemap: 'https://www.stayguwahati.in/sitemap.xml',
   };
 }

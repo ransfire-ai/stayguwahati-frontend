@@ -1,7 +1,7 @@
 import { NEIGHBOURHOODS } from "./guwahati/data";
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://stayguwahati.in";
+const SITE_URL = "https://www.stayguwahati.in";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
@@ -210,7 +210,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return properties.some((property) => {
         if (!isActiveProperty(property)) return false;
         const locality = normalizeLocality(String(property.locality || property.location || property.area || ""));
-        return locality.includes(needle) || needle.includes(locality);
+        return Boolean(locality && (locality === needle || locality.includes(needle) || needle.includes(locality)));
       });
     })
     .map((neighbourhood) => ({

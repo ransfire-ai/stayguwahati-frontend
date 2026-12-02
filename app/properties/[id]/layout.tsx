@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-const SITE_URL = 'https://stayguwahati.in';
+const SITE_URL = 'https://www.stayguwahati.in';
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BACKEND_URL || 'https://stayguwahati-backend.onrender.com').replace(/\/$/, '');
 
 interface Property {
@@ -31,7 +31,8 @@ async function getProperty(id: string): Promise<Property | null> {
     });
     if (!response.ok) return null;
     const result = await response.json();
-    return result?.data || result?.property || result || null;
+    return result?.data?.property || result?.data?.homestay ||
+      result?.property || result?.homestay || result?.data || result || null;
   } catch {
     return null;
   }

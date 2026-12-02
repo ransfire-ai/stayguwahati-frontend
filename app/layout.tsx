@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
-const SITE_URL = 'https://stayguwahati.in';
+const SITE_URL = 'https://www.stayguwahati.in';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   applicationName: 'StayGuwahati',
 
   alternates: {
-    canonical: SITE_URL,
+    canonical: '/',
   },
 
   keywords: [
