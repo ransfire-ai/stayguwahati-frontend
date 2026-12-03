@@ -65,6 +65,7 @@ interface Property {
   hostEmail?: string;
   ownerEmail?: string;
   userEmail?: string;
+  roomTypes?: Array<{ _id: string; name: string; units: number; maxGuests?: number; pricePerNight?: number }>;
   host?: {
     name?: string;
     email?: string;
@@ -113,6 +114,9 @@ interface Booking {
   status?: string;
   guests?: number;
   specialRequests?: string;
+  identityDocumentType?: string;
+  identityVerificationStatus?: 'pending' | 'verified' | 'rejected';
+  identityDocumentId?: string;
 }
 
 interface ChatMessage {
@@ -262,6 +266,10 @@ export default function DashboardPage() {
   const [upcomingBookings, setUpcomingBookings] = useState<Booking[]>([]);
   const [pastBookings, setPastBookings] = useState<Booking[]>([]);
   const [hostProperties, setHostProperties] = useState<Property[]>([]);
+  const [calendarDrafts, setCalendarDrafts] = useState<Record<string, { roomTypeId: string; importUrl: string }>>({});
+  const [calendarConnections, setCalendarConnections] = useState<Record<string, any[]>>({});
+  const [calendarBusy, setCalendarBusy] = useState<string>('');
+  const [calendarMessage, setCalendarMessage] = useState<Record<string, string>>({});
   const [hostReservations, setHostReservations] = useState<Booking[]>([]);
   const [monthlyIncome, setMonthlyIncome] = useState<number>(0);
   const [hostRating, setHostRating] = useState<number>(0);
@@ -689,6 +697,114 @@ export default function DashboardPage() {
       setMonthlyIncome(0);
     } finally {
       setLoadingReservations(false);
+    }
+  };
+
+  const loadCalendarConnections = async (propertyId: string) => {
+    const token = getSessionToken();
+    if (!token) return;
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/calendar/properties/${propertyId}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.success) setCalendarConnections(prev => ({ ...prev, [propertyId]: data.data || [] }));
+    } catch { /* calendar controls remain usable if the request is retried */ }
+  };
+
+  const connectAirbnbCalendar = async (propertyId: string) => {
+    const draft = calendarDrafts[propertyId];
+    if (!draft?.roomTypeId || !draft.importUrl.trim()) {
+      setCalendarMessage(prev => ({ ...prev, [propertyId]: 'Choose a room category and paste its Airbnb iCal export link.' }));
+      return;
+    }
+    const token = getSessionToken();
+    if (!token) return;
+    setCalendarBusy(propertyId); setCalendarMessage(prev => ({ ...prev, [propertyId]: '' }));
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/calendar/properties/${propertyId}/connect`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(draft)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || 'Unable to connect calendar.');
+      setCalendarMessage(prev => ({ ...prev, [propertyId]: 'Airbnb calendar connected and synced.' }));
+      setCalendarDrafts(prev => ({ ...prev, [propertyId]: { ...prev[propertyId], importUrl: '' } }));
+      await loadCalendarConnections(propertyId);
+    } catch (error: any) { setCalendarMessage(prev => ({ ...prev, [propertyId]: error.message || 'Calendar connection failed.' })); }
+    finally { setCalendarBusy(''); }
+  };
+
+  const syncAirbnbCalendar = async (propertyId: string, connectionId: string) => {
+    const token = getSessionToken(); if (!token) return;
+    setCalendarBusy(connectionId);
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/calendar/connections/${connectionId}/sync`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || 'Sync failed.');
+      setCalendarMessage(prev => ({ ...prev, [propertyId]: `Synced successfully. ${data.importedEvents || 0} calendar events imported.` }));
+      await loadCalendarConnections(propertyId);
+    } catch (error: any) { setCalendarMessage(prev => ({ ...prev, [propertyId]: error.message || 'Sync failed.' })); }
+    finally { setCalendarBusy(''); }
+  };
+
+  const disconnectAirbnbCalendar = async (propertyId: string, connectionId: string) => {
+    if (!window.confirm('Disconnect this Airbnb calendar? Imported blocked dates will be removed.')) return;
+    const token = getSessionToken(); if (!token) return;
+    setCalendarBusy(connectionId);
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/calendar/connections/${connectionId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || 'Unable to disconnect.');
+      await loadCalendarConnections(propertyId);
+    } catch (error: any) { setCalendarMessage(prev => ({ ...prev, [propertyId]: error.message || 'Unable to disconnect.' })); }
+    finally { setCalendarBusy(''); }
+  };
+
+  const viewGuestIdentityDocument = async (booking: Booking) => {
+    const bookingId = String(booking._id || booking.id || '');
+    const token = getSessionToken();
+    if (!bookingId || !token) return;
+    const documentWindow = window.open('about:blank', '_blank');
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/bookings/${bookingId}/identity-document`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || 'Unable to open guest ID.');
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      if (documentWindow) documentWindow.location.href = objectUrl;
+      else {
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.click();
+      }
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (error: any) {
+      if (documentWindow && !documentWindow.closed) documentWindow.close();
+      window.alert(error.message || 'Unable to open guest ID.');
+    }
+  };
+
+  const updateGuestIdentityStatus = async (booking: Booking, status: 'verified' | 'rejected') => {
+    const bookingId = String(booking._id || booking.id || '');
+    const token = getSessionToken();
+    if (!bookingId || !token) return;
+    const prompt = status === 'verified' ? 'Mark this guest ID as verified?' : 'Reject this guest ID?';
+    if (!window.confirm(prompt)) return;
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/bookings/${bookingId}/identity-verification`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || 'Unable to update ID verification.');
+      await fetchHostReservations(hostProperties);
+    } catch (error: any) {
+      window.alert(error.message || 'Unable to update ID verification.');
     }
   };
 
@@ -1469,6 +1585,14 @@ export default function DashboardPage() {
                               <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${String(r.status || '').toLowerCase() === 'confirmed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : String(r.status || '').toLowerCase() === 'rejected' ? 'bg-red-50 text-red-700 border-red-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
                                 {r.status || 'Requested'}
                               </span>
+                              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                <span className={`rounded-full px-2 py-1 text-[9px] font-bold ${r.identityVerificationStatus === 'verified' ? 'bg-emerald-50 text-emerald-700' : r.identityVerificationStatus === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700'}`}>
+                                  ID: {r.identityDocumentId ? (r.identityVerificationStatus || 'pending') : 'not submitted'}
+                                </span>
+                                {r.identityDocumentId && <button type="button" onClick={() => viewGuestIdentityDocument(r)} className="text-[10px] font-bold text-teal-700 underline">View ID</button>}
+                                {r.identityDocumentId && r.identityVerificationStatus !== 'verified' && <button type="button" onClick={() => updateGuestIdentityStatus(r, 'verified')} className="text-[10px] font-bold text-emerald-700 underline">Verify</button>}
+                                {r.identityDocumentId && r.identityVerificationStatus !== 'rejected' && <button type="button" onClick={() => updateGuestIdentityStatus(r, 'rejected')} className="text-[10px] font-bold text-red-600 underline">Reject ID</button>}
+                              </div>
                             </td>
                             <td className="py-3.5 text-right">
                               <div className="flex flex-wrap justify-end gap-2">
@@ -1575,7 +1699,7 @@ export default function DashboardPage() {
                               type="button"
                               onClick={() =>
                                 router.push(
-                                  `/properties/${encodeURIComponent(String(p._id || p.id || ''))}`
+                                  `/property-details?id=${encodeURIComponent(String(p._id || p.id || ''))}`
                                 )
                               }
                               className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:border-teal-300 hover:text-[#28655c]"
@@ -1595,6 +1719,31 @@ export default function DashboardPage() {
                               Edit Listing
                             </button>
                           </div>
+                          {Array.isArray(p.roomTypes) && p.roomTypes.length > 0 && (
+                            <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                              <p className="text-xs font-black text-slate-800">Airbnb calendar sync</p>
+                              <p className="text-[11px] text-slate-500">Connect a separate Airbnb calendar for each room category.</p>
+                              <select className="w-full rounded-lg border border-slate-200 p-2 text-xs" value={calendarDrafts[String(p._id || p.id)]?.roomTypeId || ''} onChange={e => setCalendarDrafts(prev => ({ ...prev, [String(p._id || p.id)]: { roomTypeId: e.target.value, importUrl: prev[String(p._id || p.id)]?.importUrl || '' } }))}>
+                                <option value="">Select room category</option>
+                                {p.roomTypes.map(room => <option key={room._id} value={room._id}>{room.name}</option>)}
+                              </select>
+                              <input type="url" placeholder="Paste Airbnb iCal export URL" className="w-full rounded-lg border border-slate-200 p-2 text-xs" value={calendarDrafts[String(p._id || p.id)]?.importUrl || ''} onChange={e => setCalendarDrafts(prev => ({ ...prev, [String(p._id || p.id)]: { roomTypeId: prev[String(p._id || p.id)]?.roomTypeId || '', importUrl: e.target.value } }))} />
+                              <button type="button" disabled={calendarBusy === String(p._id || p.id)} onClick={() => connectAirbnbCalendar(String(p._id || p.id))} className="w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{calendarBusy === String(p._id || p.id) ? 'Connecting…' : 'Connect / Update Airbnb Calendar'}</button>
+                              {(calendarConnections[String(p._id || p.id)] || []).map((connection: any) => (
+                                <div key={connection.id} className="rounded-lg bg-slate-50 border border-slate-100 p-2 space-y-1">
+                                  <p className="text-xs font-bold text-slate-800">{connection.roomTypeName} · Connected</p>
+                                  <p className="text-[10px] text-slate-500">Last sync: {connection.lastSyncedAt ? new Date(connection.lastSyncedAt).toLocaleString() : 'Not synced yet'}</p>
+                                  {connection.lastSyncError && <p className="text-[10px] text-red-600">{connection.lastSyncError}</p>}
+                                  <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
+                                    <button type="button" onClick={() => syncAirbnbCalendar(String(p._id || p.id), connection.id)} className="text-teal-700">Sync now</button>
+                                    <button type="button" onClick={() => navigator.clipboard.writeText(connection.exportUrl).then(() => setCalendarMessage(prev => ({ ...prev, [String(p._id || p.id)]: 'StayGuwahati export link copied.' })))} className="text-teal-700">Copy StayGuwahati feed</button>
+                                    <button type="button" onClick={() => disconnectAirbnbCalendar(String(p._id || p.id), connection.id)} className="text-red-600">Disconnect</button>
+                                  </div>
+                                </div>
+                              ))}
+                              {calendarMessage[String(p._id || p.id)] && <p className="text-[11px] text-teal-700">{calendarMessage[String(p._id || p.id)]}</p>}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1723,7 +1872,14 @@ export default function DashboardPage() {
                     const currentSenderName = currentUser.name || currentUser.email || 'Host';
                     const isSelf = msg.senderName === currentSenderName || msg.senderName === 'Host';
 
-                    return (
+                    useEffect(() => {
+    hostProperties.forEach((property) => {
+      const id = String(property._id || property.id || '');
+      if (id && !calendarConnections[id]) loadCalendarConnections(id);
+    });
+  }, [hostProperties]);
+
+  return (
                       <div
                         key={msg._id || idx}
                         className={`flex ${isSelf ? 'justify-end' : 'justify-start'} my-1.5`}
