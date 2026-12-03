@@ -80,6 +80,8 @@ function PropertyDetailsContent() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [aboutExpanded, setAboutExpanded] = useState(false);
+  const [reviewsExpanded, setReviewsExpanded] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -314,8 +316,8 @@ function PropertyDetailsContent() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(lodgingSchema) }}
       />
-      <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
-        <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-[1440px] px-3 pb-28 pt-3 sm:px-6 sm:py-5 lg:px-8">
+        <div className="mb-3 flex items-center justify-between gap-4 sm:mb-5">
           <button
             onClick={() => {
               if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -334,7 +336,7 @@ function PropertyDetailsContent() {
           </div>
         </div>
 
-        <nav aria-label="Breadcrumb" className="mb-4 text-sm">
+        <nav aria-label="Breadcrumb" className="mb-3 text-xs sm:mb-4 sm:text-sm">
           <ol className="flex flex-wrap items-center gap-2 text-[#71827d]">
             <li><Link href="/" className="hover:text-[#173f3a] hover:underline">Home</Link></li>
             <li aria-hidden="true">/</li>
@@ -344,10 +346,10 @@ function PropertyDetailsContent() {
           </ol>
         </nav>
 
-        <header className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <header className="mb-4 flex flex-col justify-between gap-3 sm:mb-6 sm:gap-4 lg:flex-row lg:items-end">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e4efe9] px-3 py-1 text-[10px] font-black uppercase tracking-[.16em] text-[#28655c]"><ShieldCheck className="h-3.5 w-3.5"/> Local stay · Guwahati</div>
-            <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{property.title || property.name || 'StayGuwahati Home'}</h1>
+            <h1 className="text-2xl font-black tracking-tight sm:text-5xl">{property.title || property.name || 'StayGuwahati Home'}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#637670]">
               <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-[#28655c]"/>{property.locality || property.city || 'Guwahati'}, Assam</span>
               <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-[#e0ad36] text-[#e0ad36]"/>{rating > 0 ? rating.toFixed(1) : 'New'} {reviews.length ? `· ${reviews.length} reviews` : ''}</span>
@@ -356,7 +358,7 @@ function PropertyDetailsContent() {
           <div className="flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full border border-[#d6ded9] bg-white px-3 py-2"><BedDouble className="mr-1 inline h-3.5 w-3.5"/> {derived.b || '—'} bedrooms</span><span className="rounded-full border border-[#d6ded9] bg-white px-3 py-2"><Bath className="mr-1 inline h-3.5 w-3.5"/> {derived.bath || '—'} bathrooms</span><span className="rounded-full border border-[#d6ded9] bg-white px-3 py-2"><Users className="mr-1 inline h-3.5 w-3.5"/> Up to {derived.guests} guests</span></div>
         </header>
 
-        <section className="relative overflow-hidden rounded-[30px] bg-[#e5e9e6] p-2 shadow-sm">
+        <section className="relative overflow-hidden rounded-[24px] bg-[#e5e9e6] p-1.5 shadow-sm sm:rounded-[30px] sm:p-2">
           {/* Desktop/tablet gallery: fixed, balanced compositions with no empty cells */}
           <div className="hidden h-[520px] gap-2 md:grid md:grid-cols-[1.18fr_0.82fr]">
             <button
@@ -450,22 +452,23 @@ function PropertyDetailsContent() {
           </button>
         </section>
 
-        <div className="mt-8 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_410px]">
-          <div className="space-y-8">
-            <section className="rounded-[28px] border border-[#d9e0db] bg-white p-6 sm:p-8">
-              <p className="text-xs font-black uppercase tracking-[.18em] text-[#28655c]">About this stay</p>
-              <h2 className="mt-2 text-2xl font-black sm:text-3xl">A comfortable base for your Guwahati visit</h2>
-              <p className="mt-5 max-w-3xl text-[15px] leading-8 text-[#60716c]">{property.description || 'Enjoy a comfortable stay hosted locally in Guwahati.'}</p>
+        <div className="mt-4 grid items-start gap-4 sm:mt-8 sm:gap-8 xl:grid-cols-[minmax(0,1fr)_410px]">
+          <div className="space-y-4 sm:space-y-8">
+            <section className="rounded-[22px] border border-[#d9e0db] bg-white p-4 sm:rounded-[28px] sm:p-8">
+              <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#28655c]">About this stay</p>
+              <h2 className="mt-1.5 text-lg font-black sm:text-3xl">A comfortable base for your Guwahati visit</h2>
+              <p className={`mt-2 max-w-3xl text-sm leading-6 text-[#60716c] sm:mt-5 sm:text-[15px] sm:leading-8 ${aboutExpanded ? '' : 'line-clamp-3'}`}>{property.description || 'Enjoy a comfortable stay hosted locally in Guwahati.'}</p>
+              <button type="button" onClick={() => setAboutExpanded(v => !v)} className="mt-2 text-xs font-black text-[#28655c] hover:underline">{aboutExpanded ? 'Show less ↑' : 'Read more ↓'}</button>
             </section>
 
-            <section className="rounded-[28px] border border-[#d9e0db] bg-white p-6 sm:p-8">
-              <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.18em] text-[#28655c]">What’s included</p><h2 className="mt-2 text-2xl font-black">Amenities & highlights</h2></div><Wifi className="hidden h-7 w-7 text-[#28655c] sm:block"/></div>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">{derived.amenities.map((a,i)=><div key={a+i} className="flex items-center gap-3 rounded-2xl bg-[#f4f7f4] p-4 text-sm font-bold"><span className="grid h-8 w-8 place-items-center rounded-xl bg-[#dcece4] text-[#28655c]"><Check className="h-4 w-4"/></span>{a}</div>)}</div>
+            <section className="rounded-[22px] border border-[#d9e0db] bg-white p-4 sm:rounded-[28px] sm:p-8">
+              <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#28655c]">What’s included</p><h2 className="mt-1.5 text-lg font-black sm:mt-2 sm:text-2xl">Amenities & highlights</h2></div><Wifi className="hidden h-7 w-7 text-[#28655c] sm:block"/></div>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3">{derived.amenities.map((a,i)=><div key={a+i} className="flex min-w-0 items-center gap-2 rounded-xl bg-[#f4f7f4] p-2.5 text-xs font-bold sm:gap-3 sm:rounded-2xl sm:p-4 sm:text-sm"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#dcece4] text-[#28655c] sm:h-8 sm:w-8 sm:rounded-xl"><Check className="h-3.5 w-3.5 sm:h-4 sm:w-4"/></span><span className="leading-4">{a}</span></div>)}</div>
             </section>
 
-            <section className="rounded-[28px] border border-[#d9e0db] bg-white p-6 sm:p-8">
-              <p className="text-xs font-black uppercase tracking-[.18em] text-[#28655c]">Hosted locally</p><h2 className="mt-2 text-2xl font-black">Meet your host</h2>
-              <div className="mt-6 flex flex-col gap-5 rounded-3xl bg-[#f4f7f4] p-5 sm:flex-row sm:items-center"><img src={derived.avatar} alt={derived.hostName} className="h-16 w-16 rounded-2xl object-cover"/><div className="flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-black">{derived.hostName}</h3>{derived.host.isVerified && <span className="rounded-full bg-[#dcece4] px-2.5 py-1 text-[10px] font-black text-[#28655c]">Verified host</span>}</div><p className="mt-1 text-sm text-[#70817b]">Local host on StayGuwahati</p></div>{hostProfileHref ? (
+            <section className="rounded-[22px] border border-[#d9e0db] bg-white p-4 sm:rounded-[28px] sm:p-8">
+              <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#28655c]">Hosted locally</p><h2 className="mt-1.5 text-lg font-black sm:mt-2 sm:text-2xl">Meet your host</h2>
+              <div className="mt-3 flex flex-row items-center gap-3 rounded-2xl bg-[#f4f7f4] p-3 sm:mt-6 sm:gap-5 sm:rounded-3xl sm:p-5"><img src={derived.avatar} alt={derived.hostName} className="h-12 w-12 shrink-0 rounded-full object-cover sm:h-16 sm:w-16 sm:rounded-2xl"/><div className="flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-black">{derived.hostName}</h3>{derived.host.isVerified && <span className="rounded-full bg-[#dcece4] px-2.5 py-1 text-[10px] font-black text-[#28655c]">Verified host</span>}</div><p className="mt-1 text-sm text-[#70817b]">Local host on StayGuwahati</p></div>{hostProfileHref ? (
                   <Link
                     href={hostProfileHref}
                     className="inline-flex items-center gap-2 text-xs font-bold text-[#28655c] transition hover:text-[#173f3a] hover:underline"
@@ -480,19 +483,19 @@ function PropertyDetailsContent() {
                 )}</div>
             </section>
 
-            <section className="rounded-[28px] border border-[#d9e0db] bg-white p-6 sm:p-8">
-              <div className="flex items-center justify-between"><div><p className="text-xs font-black uppercase tracking-[.18em] text-[#28655c]">Guest feedback</p><h2 className="mt-2 text-2xl font-black">Reviews</h2></div><div className="rounded-2xl bg-[#fff2bd] px-4 py-3 text-sm font-black"><Star className="mr-1 inline h-4 w-4 fill-[#d69f22] text-[#d69f22]"/>{rating > 0 ? rating.toFixed(1) : 'New'}</div></div>
-              <div className="mt-6 space-y-3">{reviewsLoading ? <p className="text-sm text-[#71827d]">Loading guest reviews…</p> : reviews.length ? reviews.slice(0,4).map((r,i)=><article key={r._id || i} className="rounded-2xl border border-[#e1e6e2] p-5"><div className="flex justify-between gap-3"><strong className="text-sm">{r.guestName || 'Verified guest'}</strong><span className="text-xs text-[#d69f22]">{'★'.repeat(Math.max(0,Math.min(5,Number(r.rating||0))))}</span></div><p className="mt-3 text-sm leading-6 text-[#657670]">{r.comment || 'No written comment provided.'}</p></article>) : <div className="rounded-2xl bg-[#f4f7f4] p-5 text-sm text-[#71827d]">No reviews yet. This stay is ready for its first guest feedback.</div>}</div>
+            <section className="rounded-[22px] border border-[#d9e0db] bg-white p-4 sm:rounded-[28px] sm:p-8">
+              <div className="flex items-center justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#28655c]">Guest feedback</p><h2 className="mt-1.5 text-lg font-black sm:mt-2 sm:text-2xl">Reviews</h2></div><div className="rounded-2xl bg-[#fff2bd] px-4 py-3 text-sm font-black"><Star className="mr-1 inline h-4 w-4 fill-[#d69f22] text-[#d69f22]"/>{rating > 0 ? rating.toFixed(1) : 'New'}</div></div>
+              <div className="mt-3 space-y-2 sm:mt-6 sm:space-y-3">{reviewsLoading ? <p className="text-sm text-[#71827d]">Loading guest reviews…</p> : reviews.length ? reviews.slice(0,reviewsExpanded ? 4 : 1).map((r,i)=><article key={r._id || i} className="rounded-2xl border border-[#e1e6e2] p-3 sm:p-5"><div className="flex justify-between gap-3"><strong className="text-sm">{r.guestName || 'Verified guest'}</strong><span className="text-xs text-[#d69f22]">{'★'.repeat(Math.max(0,Math.min(5,Number(r.rating||0))))}</span></div><p className="mt-3 text-sm leading-6 text-[#657670]">{r.comment || 'No written comment provided.'}</p></article>) : <div className="rounded-2xl bg-[#f4f7f4] p-4 text-sm text-[#71827d] sm:p-5">No reviews yet. This stay is ready for its first guest feedback.</div>}</div>{reviews.length > 1 && <button type="button" onClick={() => setReviewsExpanded(v => !v)} className="mt-3 text-xs font-black text-[#28655c] hover:underline">{reviewsExpanded ? 'Show fewer reviews ↑' : `View all ${reviews.length} reviews →`}</button>}
             </section>
 
-            <section className="grid gap-5 lg:grid-cols-2">
-              <div className="rounded-[28px] border border-[#d9e0db] bg-white p-6"><p className="text-xs font-black uppercase tracking-[.18em] text-[#28655c]">Location</p><h2 className="mt-2 text-2xl font-black">Explore the area</h2><p className="mt-3 text-sm leading-6 text-[#71827d]">{property.address || `${property.locality || property.city || 'Guwahati'}, Assam`}</p><a href={mapHref} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#b9cec4] px-4 py-3 text-sm font-black text-[#28655c] hover:bg-[#e8f1ec]"><MapPin className="h-4 w-4"/> Open in Maps</a></div>
-              <div className="rounded-[28px] bg-[#173f3a] p-6 text-white"><p className="text-xs font-black uppercase tracking-[.18em] text-[#b7d4c8]">Stay rules</p><h2 className="mt-2 text-2xl font-black">Good to know</h2><ul className="mt-4 space-y-3 text-sm leading-6 text-[#d2e0da]"><li className="flex gap-2"><Check className="mt-1 h-4 w-4 text-[#e9bf52]"/>Follow the host’s check-in instructions.</li><li className="flex gap-2"><Check className="mt-1 h-4 w-4 text-[#e9bf52]"/>Respect the property and local neighbourhood.</li><li className="flex gap-2"><Check className="mt-1 h-4 w-4 text-[#e9bf52]"/>{derived.policy.text}</li></ul></div>
+            <section className="grid gap-3 lg:grid-cols-2">
+              <div className="rounded-[22px] border border-[#d9e0db] bg-white p-4 sm:rounded-[28px] sm:p-6"><p className="text-xs font-black uppercase tracking-[.18em] text-[#28655c]">Location</p><h2 className="mt-2 text-2xl font-black">Explore the area</h2><p className="mt-3 text-sm leading-6 text-[#71827d]">{property.address || `${property.locality || property.city || 'Guwahati'}, Assam`}</p><a href={mapHref} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#b9cec4] px-4 py-3 text-sm font-black text-[#28655c] hover:bg-[#e8f1ec]"><MapPin className="h-4 w-4"/> Open in Maps</a></div>
+              <details className="rounded-[22px] bg-[#173f3a] p-4 text-white sm:rounded-[28px] sm:p-6"><summary className="cursor-pointer list-none"><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#b7d4c8]">Stay rules</p><span className="mt-1.5 block text-lg font-black sm:text-2xl">Good to know <span className="float-right text-[#e9bf52]">＋</span></span></summary><ul className="mt-4 space-y-3 text-sm leading-6 text-[#d2e0da]"><li className="flex gap-2"><Check className="mt-1 h-4 w-4 text-[#e9bf52]"/>Follow the host’s check-in instructions.</li><li className="flex gap-2"><Check className="mt-1 h-4 w-4 text-[#e9bf52]"/>Respect the property and local neighbourhood.</li><li className="flex gap-2"><Check className="mt-1 h-4 w-4 text-[#e9bf52]"/>{derived.policy.text}</li></ul></details>
             </section>
           </div>
 
           <aside className="xl:sticky xl:top-24">
-            <div className="overflow-hidden rounded-[32px] border border-[#c9d9d0] bg-white shadow-[0_25px_70px_rgba(23,63,58,.14)]">
+            <div className="hidden overflow-hidden rounded-[32px] border border-[#c9d9d0] bg-white shadow-[0_25px_70px_rgba(23,63,58,.14)] xl:block">
               <div className="bg-[#173f3a] p-6 text-white"><p className="text-xs font-black uppercase tracking-[.16em] text-[#b7d4c8]">Reserve this stay</p><div className="mt-3 flex items-end justify-between"><div><span className="text-4xl font-black">₹{derived.price.toLocaleString('en-IN')}</span><span className="ml-1 text-sm text-[#b7d4c8]">/ night</span></div><span className="rounded-full bg-[#e9bf52] px-3 py-1.5 text-[10px] font-black text-[#173f3a]">Verified local stay</span></div></div>
               <div className="p-5 sm:p-6">
                 <div className="rounded-2xl bg-[#f4f7f4] p-4">
@@ -506,6 +509,16 @@ function PropertyDetailsContent() {
             </div>
             <div className="mt-4 rounded-3xl border border-[#d9e0db] bg-white p-5"><div className="flex gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e4efe9] text-[#28655c]"><MessageCircle className="h-5 w-5"/></span><div><strong className="text-sm">Need help with this stay?</strong><p className="mt-1 text-xs leading-5 text-[#71827d]">Our support team can help with bookings and property questions.</p><Link href="/support" className="mt-3 inline-block text-xs font-black text-[#28655c]">Contact support →</Link></div></div></div>
           </aside>
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-[#c9d9d0] bg-[#173f3a] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 text-white shadow-[0_-10px_30px_rgba(23,63,58,.18)] xl:hidden">
+        <div className="mx-auto flex max-w-[720px] items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-xl font-black leading-tight">₹{derived.price.toLocaleString('en-IN')}<span className="ml-1 text-xs font-medium text-[#c4d8d0]">/ night</span></div>
+            <div className="mt-0.5 text-[10px] text-[#c4d8d0]">Book directly on StayGuwahati</div>
+          </div>
+          <button onClick={book} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#e9bf52] px-5 py-3.5 text-sm font-black text-[#173f3a] shadow-sm transition hover:brightness-105">Check availability <ArrowRight className="h-4 w-4"/></button>
         </div>
       </div>
 
