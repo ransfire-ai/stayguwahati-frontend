@@ -47,8 +47,12 @@ function isActiveProperty(property: Property) {
   return !["pending", "rejected", "inactive", "disabled", "deleted", "draft"].includes(status);
 }
 
-function propertyLocality(property: Property) {
-  return String(property.locality || property.location || property.area || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+function propertyLocalityValues(property: Property) {
+  // Search every known locality field. Some older listings store the
+  // neighbourhood in `location` or `area` while `locality` contains the city.
+  return [property.locality, property.location, property.area, property.city]
+    .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+    .map((value) => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, ""));
 }
 
 function getProperties(result: ApiResponse): Property[] {
@@ -65,11 +69,18 @@ function getProperties(result: ApiResponse): Property[] {
 
 async function getPropertiesForNeighbourhood(name: string) {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/homestays`, { next: { revalidate: 3600 } });
+    const response = await fetch(`${API_BASE_URL}/api/homestays`, {
+      cache: "no-store",
+    });
     if (!response.ok) return [];
     const result = (await response.json()) as ApiResponse;
     const needle = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
-    return getProperties(result).filter((property) => isActiveProperty(property) && propertyLocality(property).includes(needle));
+    return getProperties(result).filter((property) =>
+      isActiveProperty(property) &&
+      propertyLocalityValues(property).some((value) =>
+        value.includes(needle) || needle.includes(value)
+      )
+    );
   } catch {
     return [];
   }
