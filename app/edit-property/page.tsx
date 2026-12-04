@@ -105,6 +105,51 @@ function EditPropertyContent() {
 
   const [features, setFeatures] = useState<string[]>([]);
 
+  type RoomTypeDraft = {
+    _id?: string;
+    name: string;
+    units: number;
+    maxGuests: number;
+    pricePerNight: string;
+    kitchen: 'none' | 'shared' | 'private';
+    description: string;
+  };
+
+  const [roomTypes, setRoomTypes] = useState<RoomTypeDraft[]>([]);
+
+  const addRoomType = () => {
+    setRoomTypes((current) => [
+      ...current,
+      {
+        name: '',
+        units: 1,
+        maxGuests: 2,
+        pricePerNight: '',
+        kitchen: 'none',
+        description: '',
+      },
+    ]);
+  };
+
+  const updateRoomType = <K extends keyof RoomTypeDraft>(
+    index: number,
+    key: K,
+    value: RoomTypeDraft[K]
+  ) => {
+    setRoomTypes((current) =>
+      current.map((room, i) => (i === index ? { ...room, [key]: value } : room))
+    );
+  };
+
+  const removeRoomType = (index: number) => {
+    const room = roomTypes[index];
+    const confirmed = window.confirm(
+      `Remove "${room?.name || `Room type ${index + 1}`}"? Existing bookings for this room category may be affected. Only remove it if it is no longer offered.`
+    );
+    if (!confirmed) return;
+    setRoomTypes((current) => current.filter((_, i) => i !== index));
+  };
+
   useEffect(() => {
     if (!propertyId) {
       setError('No property ID was provided.');
@@ -168,6 +213,26 @@ function EditPropertyContent() {
             ? property.features
             : []
         );
+
+        setRoomTypes(
+          Array.isArray(property.roomTypes)
+            ? property.roomTypes.map((room: any) => ({
+                _id: room._id || room.id,
+                name: room.name || '',
+                units: Math.max(1, Number(room.units) || 1),
+                maxGuests: Math.max(1, Number(room.maxGuests) || 2),
+                pricePerNight:
+                  room.pricePerNight !== undefined && room.pricePerNight !== null
+                    ? String(room.pricePerNight)
+                    : '',
+                kitchen:
+                  room.kitchen === 'shared' || room.kitchen === 'private'
+                    ? room.kitchen
+                    : 'none',
+                description: room.description || '',
+              }))
+            : []
+        );
       } catch (err) {
         console.error('Failed to load property:', err);
         setError(
@@ -215,11 +280,11 @@ function EditPropertyContent() {
 
     if (!files.length) return;
 
-    const availableSlots = Math.max(0, 20 - gallery.length);
+    const availableSlots = Math.max(0, 8 - gallery.length);
     const acceptedFiles = files.slice(0, availableSlots);
 
     if (acceptedFiles.length < files.length) {
-      setError('You can keep a maximum of 20 property photos.');
+      setError('You can keep a maximum of 8 property photos.');
     } else {
       setError('');
     }
@@ -369,6 +434,22 @@ function EditPropertyContent() {
       return;
     }
 
+    const invalidRoom = roomTypes.find(
+      (room) =>
+        !room.name.trim() ||
+        !Number.isFinite(Number(room.units)) ||
+        Number(room.units) < 1 ||
+        !Number.isFinite(Number(room.maxGuests)) ||
+        Number(room.maxGuests) < 1 ||
+        !Number.isFinite(Number(room.pricePerNight)) ||
+        Number(room.pricePerNight) <= 0
+    );
+
+    if (invalidRoom) {
+      setError('Please complete the name, unit count, guest capacity and nightly price for every room type.');
+      return;
+    }
+
     try {
       setSaving(true);
       setSaved(false);
@@ -431,11 +512,29 @@ function EditPropertyContent() {
         return uploadedNewImageUrls[newUrlIndex++];
       });
 
+      const normalizedRoomTypes = roomTypes.map((room) => ({
+        ...(room._id ? { _id: room._id } : {}),
+        name: room.name.trim(),
+        units: Number(room.units),
+        maxGuests: Number(room.maxGuests),
+        pricePerNight: Number(room.pricePerNight),
+        kitchen: room.kitchen,
+        description: room.description.trim(),
+      }));
+
+      const lowestRoomPrice = normalizedRoomTypes.length
+        ? Math.min(...normalizedRoomTypes.map((room) => room.pricePerNight))
+        : price;
+
       const updatedData = {
         title: title.trim(),
         locality,
         description: description.trim(),
-        pricePerNight: price,
+        pricePerNight: lowestRoomPrice,
+        bedrooms: normalizedRoomTypes.length
+          ? normalizedRoomTypes.reduce((total, room) => total + room.units, 0)
+          : undefined,
+        roomTypes: normalizedRoomTypes,
         lat: parsedLat,
         lng: parsedLng,
         features,
@@ -609,8 +708,139 @@ function EditPropertyContent() {
             </section>
 
             <section className="rounded-[28px] border border-[#d6ded9] bg-white p-5 shadow-sm sm:p-8">
+              <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">02 · Room inventory</p>
+                  <h2 className="mt-1 text-xl font-bold text-[#173f3a]">Manage room types & pricing</h2>
+                  <p className="mt-1 text-sm text-[#71827d]">Edit the room categories guests can select when booking this property.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addRoomType}
+                  className="inline-flex items-center justify-center rounded-xl bg-[#28655c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#173f3a]"
+                >
+                  + Add room type
+                </button>
+              </div>
+
+              {roomTypes.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#a8beb6] bg-[#f6f9f7] p-5 text-center">
+                  <p className="font-bold text-[#173f3a]">No room categories added yet</p>
+                  <p className="mt-1 text-sm text-[#71827d]">Add a room type to let guests choose a specific room and rate during booking.</p>
+                  <button
+                    type="button"
+                    onClick={addRoomType}
+                    className="mt-4 rounded-xl border border-[#a8beb6] bg-white px-4 py-2.5 text-sm font-bold text-[#28655c]"
+                  >
+                    + Add your first room type
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {roomTypes.map((room, index) => (
+                    <div key={room._id || `new-room-${index}`} className="rounded-2xl border border-[#d6ded9] bg-[#fbfcfa] p-4 sm:p-5">
+                      <div className="mb-4 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#3f776e]">Room type {index + 1}</p>
+                          <p className="mt-1 text-sm font-bold text-[#173f3a]">{room.name || 'New room category'}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeRoomType(index)}
+                          className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                        >
+                          Remove
+                        </button>
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="sm:col-span-2">
+                          <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Room type name</label>
+                          <input
+                            value={room.name}
+                            onChange={(e) => updateRoomType(index, 'name', e.target.value)}
+                            placeholder="e.g. Deluxe Double Room"
+                            className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
+                            required={roomTypes.length > 0}
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Number of units</label>
+                          <input
+                            type="number"
+                            min="1"
+                            max="100"
+                            value={room.units}
+                            onChange={(e) => updateRoomType(index, 'units', Math.max(1, Number(e.target.value) || 1))}
+                            className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Maximum guests per unit</label>
+                          <input
+                            type="number"
+                            min="1"
+                            max="20"
+                            value={room.maxGuests}
+                            onChange={(e) => updateRoomType(index, 'maxGuests', Math.max(1, Number(e.target.value) || 1))}
+                            className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Price per night (₹)</label>
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            value={room.pricePerNight}
+                            onChange={(e) => updateRoomType(index, 'pricePerNight', e.target.value)}
+                            placeholder="e.g. 1800"
+                            className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Kitchen access</label>
+                          <select
+                            value={room.kitchen}
+                            onChange={(e) => updateRoomType(index, 'kitchen', e.target.value as RoomTypeDraft['kitchen'])}
+                            className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
+                          >
+                            <option value="none">No kitchen access</option>
+                            <option value="shared">Shared kitchen</option>
+                            <option value="private">Private kitchen</option>
+                          </select>
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Room description / facilities</label>
+                          <textarea
+                            rows={2}
+                            value={room.description}
+                            onChange={(e) => updateRoomType(index, 'description', e.target.value)}
+                            placeholder="e.g. King-size bed, attached bathroom, balcony..."
+                            className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-xs leading-5 text-[#71827d]">The lowest room-category rate will be used as the property's starting price. Existing room IDs are retained when saving edits.</p>
+                  <button
+                    type="button"
+                    onClick={addRoomType}
+                    className="w-full rounded-xl border-2 border-dashed border-[#8eb9aa] bg-[#f4f8f5] px-4 py-3 text-sm font-bold text-[#28655c] transition hover:bg-[#e7f0eb]"
+                  >
+                    + Add another room type
+                  </button>
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-[28px] border border-[#d6ded9] bg-white p-5 shadow-sm sm:p-8">
               <div className="mb-6">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">02 · Guest comforts</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">03 · Guest comforts</p>
                 <h2 className="mt-1 text-xl font-bold text-[#173f3a]">What can guests use?</h2>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -629,7 +859,7 @@ function EditPropertyContent() {
               <div className="mb-7 flex items-start gap-4">
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#e6f0ea] text-[#28655c]"><MapPin className="h-5 w-5" /></div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">03 · Pin the place</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">04 · Pin the place</p>
                   <h2 className="mt-1 text-xl font-bold text-[#173f3a]">Keep the location precise</h2>
                   <p className="mt-1 text-sm text-[#71827d]">Use GPS at the property or refine the coordinates manually.</p>
                 </div>
@@ -650,11 +880,11 @@ function EditPropertyContent() {
             <section className="rounded-[28px] border border-[#d6ded9] bg-white p-5 shadow-sm sm:p-8">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">04 · Photo studio</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">05 · Photo studio</p>
                   <h2 className="mt-1 text-xl font-bold text-[#173f3a]">Curate your visual story</h2>
                   <p className="mt-1 text-sm text-[#71827d]">Your first photo becomes the cover. Drag or use arrows to reorder.</p>
                 </div>
-                <span className="w-fit rounded-full bg-[#e6f0ea] px-3 py-2 text-xs font-bold text-[#28655c]">{gallery.length}/20 photos</span>
+                <span className="w-fit rounded-full bg-[#e6f0ea] px-3 py-2 text-xs font-bold text-[#28655c]">{gallery.length}/8 photos</span>
               </div>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#28655c] px-4 py-4 text-sm font-bold text-white transition hover:bg-[#173f3a]"><ImageIcon className="h-4 w-4" />Choose photos<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={handlePhotoFiles} className="hidden" /></label>
@@ -679,7 +909,7 @@ function EditPropertyContent() {
             <section className="rounded-[28px] border border-[#d6ded9] bg-white p-5 shadow-sm sm:p-8">
               <div className="mb-6 flex items-start gap-4">
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#e6f0ea] text-[#28655c]"><User className="h-5 w-5" /></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">05 · Host contact</p><h2 className="mt-1 text-xl font-bold text-[#173f3a]">The person behind the stay</h2></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#28655c]">06 · Host contact</p><h2 className="mt-1 text-xl font-bold text-[#173f3a]">The person behind the stay</h2></div>
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Host phone number" className="rounded-2xl border border-[#cbd7d1] bg-[#fbfcfa] px-4 py-3.5 text-sm outline-none focus:border-[#28655c]" />
