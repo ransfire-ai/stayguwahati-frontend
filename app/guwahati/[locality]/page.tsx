@@ -154,114 +154,251 @@ export default async function NeighbourhoodPage({ params }: { params: Promise<{ 
   };
 
   const PlaceCards = ({ items }: { items: { name: string; description: string }[] }) => (
-    <div className="sg-grid sg-3" style={{ marginTop: 18 }}>
-      {items.map((item) => <article key={item.name} className="sg-card" style={{ padding: 20 }}>
-        <h3 style={{ fontSize: 19, margin: "0 0 8px" }}>{item.name}</h3>
-        <p className="sg-muted" style={{ margin: 0 }}>{item.description}</p>
-      </article>)}
+    <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
+      {items.map((item) => (
+        <article key={item.name} className="sg-card" style={{ padding: "13px 15px" }}>
+          <h3 style={{ fontSize: 15, lineHeight: 1.3, margin: "0 0 5px" }}>{item.name}</h3>
+          <p className="sg-muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{item.description}</p>
+        </article>
+      ))}
     </div>
   );
 
-  return <main className="sg-container sg-page">
+  const compactDetailsStyle = {
+    marginTop: 12,
+    padding: "14px 16px",
+    borderRadius: 16,
+    background: "#ffffff",
+    border: "1px solid rgba(20, 70, 60, 0.12)",
+  } as const;
+
+  return <main className="sg-container sg-page" style={{ paddingBottom: 32 }}>
     <Breadcrumbs neighbourhood={neighbourhood} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-    <section className="sg-hero" style={{ paddingTop: 12 }}>
+    {/* Compact destination intro: accommodation appears immediately after this. */}
+    <section className="sg-hero" style={{ padding: "18px 20px", borderRadius: 20 }}>
       <span className="sg-kicker">Guwahati neighbourhood guide</span>
-      <h1 className="sg-title-sm" style={{ marginTop: 12 }}>Homestays in {neighbourhood.name}, Guwahati</h1>
-      <p className="sg-sub" style={{ maxWidth: 860 }}>{neighbourhood.intro}</p>
-      <p className="sg-muted" style={{ marginTop: 12 }}><strong>Best for:</strong> {neighbourhood.bestFor}. <strong>Nearby:</strong> {neighbourhood.nearby}.</p>
-      <div className="sg-grid sg-3" style={{ marginTop: 22 }}>
-        {neighbourhood.highlights.map((highlight) => <div key={highlight} className="sg-card" style={{ padding: 18, color: "#0b3f3a", background: "#ffffff" }}><strong style={{ color: "#0b3f3a" }}>{highlight}</strong></div>)}
-      </div>
-    </section>
-
-    <section className="sg-section" id="stays">
-      <span className="sg-kicker">Available homestays</span>
-      <h2 className="sg-title-sm" style={{ marginTop: 12 }}>{properties.length ? `${properties.length} local ${properties.length === 1 ? "stay" : "stays"} to explore` : `Homestays in ${neighbourhood.name} coming soon`}</h2>
-      {properties.length ? <div className="sg-grid sg-3" style={{ marginTop: 20 }}>
-        {properties.map((property) => {
-          const id = property._id || property.id;
-          const propertyImage = property.images?.[0] || property.image;
-          if (!id) return null;
-          return <Link href={`/properties/${id}`} key={String(id)} className="sg-card sg-property">
-            <div className="sg-property-img">{propertyImage ? <img src={propertyImage} alt={property.title || property.name || `Homestay in ${neighbourhood.name}`} /> : null}</div>
-            <div className="sg-property-body">
-              <span className="sg-kicker">Local stay</span>
-              <h3 className="sg-property-title" style={{ marginTop: 12 }}>{property.title || property.name || "Homestay"}</h3>
-              <p className="sg-muted">{property.locality || property.location || neighbourhood.name}</p>
-              <b>₹{Number(property.pricePerNight || property.price || 0).toLocaleString("en-IN")} / night</b>
-            </div>
-          </Link>;
-        })}
-      </div> : <div className="sg-card sg-empty" style={{ marginTop: 20 }}><p>We are onboarding stays in {neighbourhood.name}. Explore all current Guwahati stays while more local hosts join.</p><Link href="/explore" style={{ fontWeight: 700 }}>Explore all stays →</Link></div>}
-    </section>
-
-    <section className="sg-section" id="food">
-      <span className="sg-kicker">Eat & drink</span>
-      <h2 className="sg-title-sm" style={{ marginTop: 12 }}>Popular cafés & restaurants near {neighbourhood.name}</h2>
-      <p className="sg-muted" style={{ maxWidth: 820, marginTop: 10 }}>
-        Nearby food listings are fetched from Google Places when this page is requested, so names and ratings can reflect current local listings rather than a fixed hand-picked list.
+      <h1 className="sg-title-sm" style={{ marginTop: 8, marginBottom: 8 }}>
+        Homestays in {neighbourhood.name}, Guwahati
+      </h1>
+      <p className="sg-sub" style={{ maxWidth: 860, margin: 0, lineHeight: 1.5 }}>
+        {neighbourhood.intro}
       </p>
-      {liveFood.length ? <>
-        <p className="sg-muted" style={{ margin: "10px 0 0", fontSize: 13 }}>
-          Showing 6 popular nearby places. More places are available on Google Maps.
-        </p>
-        <div className="sg-grid sg-3" style={{ marginTop: 16 }}>
-        {liveFood.slice(0, 6).map((place, index) => {
-          const name = place.displayName?.text || "Local café or restaurant";
-          const address = place.shortFormattedAddress || place.formattedAddress;
-          const mapsUrl = googleMapsSearchUrl(place);
-          return <article key={place.id || `${name}-${index}`} className="sg-card" style={{ padding: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
-              <h3 style={{ fontSize: 16, lineHeight: 1.3, margin: 0 }}>{name}</h3>
-              {typeof place.rating === "number" && <span aria-label={`Google rating ${place.rating} out of 5`} style={{ fontWeight: 700, whiteSpace: "nowrap" }}>★ {place.rating.toFixed(1)}</span>}
-            </div>
-            {place.primaryType && <p className="sg-muted" style={{ margin: "6px 0 3px", fontSize: 12, textTransform: "capitalize" }}>{place.primaryType.replaceAll("_", " ")}</p>}
-            {address && <p className="sg-muted" style={{ margin: "3px 0 8px", fontSize: 12, lineHeight: 1.45 }}>{address}</p>}
-            {typeof place.userRatingCount === "number" && <p className="sg-muted" style={{ margin: "0 0 8px", fontSize: 11 }}>{place.userRatingCount.toLocaleString("en-IN")} Google ratings</p>}
-            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, fontSize: 12 }}>View on Google Maps →</a>
-          </article>;
-        })}
+      <details style={{ ...compactDetailsStyle, marginTop: 12 }}>
+        <summary style={{ cursor: "pointer", fontWeight: 700, color: "#174b43", fontSize: 13 }}>
+          Explore the neighbourhood
+        </summary>
+        <div style={{ paddingTop: 10 }}>
+          <p className="sg-muted" style={{ margin: "0 0 8px", fontSize: 13 }}>
+            <strong>Best for:</strong> {neighbourhood.bestFor}
+          </p>
+          <p className="sg-muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
+            <strong>Nearby:</strong> {neighbourhood.nearby}
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 13 }}>
+            {neighbourhood.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+          </ul>
         </div>
-      </> : <div className="sg-card sg-empty" style={{ marginTop: 18 }}>
-        {process.env.GOOGLE_MAPS_API_KEY ? <p>Google Places did not return food listings for this search area. Try Google Maps for a wider search around {neighbourhood.name}.</p> : <><p>Live Google Places results are not configured yet. Configure the Render Places proxy and the matching <code>STAYGUWAHATI_PLACES_PROXY_SECRET</code> environment variables to populate this section automatically.</p><p className="sg-muted" style={{ marginBottom: 0 }}>The page can still be used normally while the Places API is being configured.</p></>}
-      </div>}
-      <p className="sg-muted" style={{ marginTop: 14, fontSize: 12 }}>Google Maps data and ratings are provided by Google Maps. Listings, ratings and availability can change; confirm details directly before visiting.</p>
+      </details>
     </section>
 
-    <section className="sg-section" id="hospitals">
-      <span className="sg-kicker">Healthcare</span><h2 className="sg-title-sm" style={{ marginTop: 12 }}>Hospitals & healthcare nearby</h2>
-      <PlaceCards items={neighbourhood.hospitals} />
-      <p className="sg-muted" style={{ marginTop: 14, fontSize: 13 }}>For urgent medical needs, confirm the facility, department and current opening information directly before travelling.</p>
+    {/* Main conversion section: stays are the first major content visitors see. */}
+    <section className="sg-section" id="stays" style={{ marginTop: 22 }}>
+      <span className="sg-kicker">Available homestays</span>
+      <h2 className="sg-title-sm" style={{ marginTop: 8, marginBottom: 4 }}>
+        {properties.length
+          ? `${properties.length} local ${properties.length === 1 ? "stay" : "stays"} to explore`
+          : `Homestays in ${neighbourhood.name} coming soon`}
+      </h2>
+      {properties.length ? (
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+          gap: 14,
+          marginTop: 14,
+        }}>
+          {properties.map((property) => {
+            const id = property._id || property.id;
+            const propertyImage = property.images?.[0] || property.image;
+            if (!id) return null;
+            return (
+              <Link href={`/properties/${id}`} key={String(id)} className="sg-card sg-property">
+                <div className="sg-property-img">
+                  {propertyImage ? (
+                    <img
+                      src={propertyImage}
+                      alt={property.title || property.name || `Homestay in ${neighbourhood.name}`}
+                      loading="lazy"
+                    />
+                  ) : null}
+                </div>
+                <div className="sg-property-body">
+                  <span className="sg-kicker">Local stay</span>
+                  <h3 className="sg-property-title" style={{ marginTop: 8 }}>
+                    {property.title || property.name || "Homestay"}
+                  </h3>
+                  <p className="sg-muted" style={{ margin: "4px 0" }}>
+                    {property.locality || property.location || neighbourhood.name}
+                  </p>
+                  <b>₹{Number(property.pricePerNight || property.price || 0).toLocaleString("en-IN")} / night</b>
+                  {(property.guests || property.bedrooms) ? (
+                    <p className="sg-muted" style={{ margin: "5px 0 0", fontSize: 12 }}>
+                      {property.bedrooms ? `${property.bedrooms} bedroom${property.bedrooms === 1 ? "" : "s"}` : ""}
+                      {property.bedrooms && property.guests ? " · " : ""}
+                      {property.guests ? `Up to ${property.guests} guests` : ""}
+                    </p>
+                  ) : null}
+                  <span style={{ display: "inline-block", marginTop: 10, fontWeight: 700, fontSize: 13 }}>
+                    View homestay →
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="sg-card sg-empty" style={{ marginTop: 14, padding: 16 }}>
+          <p>We are onboarding stays in {neighbourhood.name}. Explore all current Guwahati stays while more local hosts join.</p>
+          <Link href="/explore" style={{ fontWeight: 700 }}>Explore all stays →</Link>
+        </div>
+      )}
     </section>
 
-    <section className="sg-section" id="attractions">
-      <span className="sg-kicker">Things to do</span><h2 className="sg-title-sm" style={{ marginTop: 12 }}>Tourist attractions near {neighbourhood.name}</h2>
-      <PlaceCards items={neighbourhood.attractions} />
+    {/* Keep live local discovery useful without making six large cards dominate mobile. */}
+    <section className="sg-section" id="food" style={{ marginTop: 26 }}>
+      <span className="sg-kicker">Eat & drink</span>
+      <h2 className="sg-title-sm" style={{ marginTop: 8 }}>Food near {neighbourhood.name}</h2>
+      <p className="sg-muted" style={{ marginTop: 6, fontSize: 13 }}>
+        Nearby cafés and restaurants, with live Google Maps information where available.
+      </p>
+      {liveFood.length ? (
+        <>
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+            gap: 10,
+            marginTop: 12,
+          }}>
+            {liveFood.slice(0, 3).map((place, index) => {
+              const name = place.displayName?.text || "Local café or restaurant";
+              const address = place.shortFormattedAddress || place.formattedAddress;
+              return (
+                <article key={place.id || `${name}-${index}`} className="sg-card" style={{ padding: 13 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
+                    <h3 style={{ fontSize: 14, lineHeight: 1.3, margin: 0 }}>{name}</h3>
+                    {typeof place.rating === "number" && (
+                      <span aria-label={`Google rating ${place.rating} out of 5`} style={{ fontWeight: 700, whiteSpace: "nowrap", fontSize: 12 }}>
+                        ★ {place.rating.toFixed(1)}
+                      </span>
+                    )}
+                  </div>
+                  {address && <p className="sg-muted" style={{ margin: "6px 0", fontSize: 12 }}>{address}</p>}
+                  <a href={googleMapsSearchUrl(place)} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, fontSize: 12 }}>
+                    View on Google Maps →
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+          {liveFood.length > 3 && (
+            <details style={compactDetailsStyle}>
+              <summary style={{ cursor: "pointer", fontWeight: 700, color: "#174b43", fontSize: 13 }}>
+                Show {Math.min(liveFood.length - 3, 7)} more nearby places
+              </summary>
+              <div style={{ display: "grid", gap: 10, paddingTop: 12 }}>
+                {liveFood.slice(3, 10).map((place, index) => {
+                  const name = place.displayName?.text || "Local café or restaurant";
+                  const address = place.shortFormattedAddress || place.formattedAddress;
+                  return (
+                    <article key={place.id || `${name}-more-${index}`}>
+                      <strong style={{ fontSize: 13 }}>{name}</strong>
+                      {typeof place.rating === "number" && <span style={{ marginLeft: 8, fontSize: 12 }}>★ {place.rating.toFixed(1)}</span>}
+                      {address && <p className="sg-muted" style={{ margin: "3px 0", fontSize: 12 }}>{address}</p>}
+                      <a href={googleMapsSearchUrl(place)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 700 }}>View on Google Maps →</a>
+                    </article>
+                  );
+                })}
+              </div>
+            </details>
+          )}
+        </>
+      ) : (
+        <div className="sg-card sg-empty" style={{ marginTop: 12, padding: 15 }}>
+          {process.env.GOOGLE_MAPS_API_KEY
+            ? <p>Google Places did not return food listings for this search area. Try Google Maps for a wider search around {neighbourhood.name}.</p>
+            : <>
+                <p>Live Google Places results are not configured yet. Configure the Render Places proxy and the matching <code>STAYGUWAHATI_PLACES_PROXY_SECRET</code> environment variables to populate this section automatically.</p>
+                <p className="sg-muted" style={{ marginBottom: 0 }}>The page can still be used normally while the Places API is being configured.</p>
+              </>}
+        </div>
+      )}
+      <p className="sg-muted" style={{ marginTop: 10, fontSize: 11 }}>
+        Google Maps data and ratings are provided by Google Maps. Listings and ratings can change; confirm details directly before visiting.
+      </p>
     </section>
 
-    <section className="sg-section" id="shopping">
-      <span className="sg-kicker">Local shopping</span><h2 className="sg-title-sm" style={{ marginTop: 12 }}>Shopping & markets</h2>
-      <PlaceCards items={neighbourhood.shopping} />
+    {/* Supporting SEO/local information stays available, but starts collapsed to reduce mobile scrolling. */}
+    <section className="sg-section" style={{ marginTop: 18 }}>
+      <details id="hospitals" style={compactDetailsStyle}>
+        <summary style={{ cursor: "pointer", fontWeight: 750, color: "#174b43" }}>
+          Hospitals & healthcare nearby
+        </summary>
+        <PlaceCards items={neighbourhood.hospitals} />
+        <p className="sg-muted" style={{ marginTop: 10, fontSize: 12 }}>
+          For urgent medical needs, confirm the facility, department and current opening information directly before travelling.
+        </p>
+      </details>
+
+      <details id="attractions" style={compactDetailsStyle}>
+        <summary style={{ cursor: "pointer", fontWeight: 750, color: "#174b43" }}>
+          Tourist attractions near {neighbourhood.name}
+        </summary>
+        <PlaceCards items={neighbourhood.attractions} />
+      </details>
+
+      <details id="shopping" style={compactDetailsStyle}>
+        <summary style={{ cursor: "pointer", fontWeight: 750, color: "#174b43" }}>
+          Shopping & local markets
+        </summary>
+        <PlaceCards items={neighbourhood.shopping} />
+      </details>
+
+      <details id="transport" style={compactDetailsStyle}>
+        <summary style={{ cursor: "pointer", fontWeight: 750, color: "#174b43" }}>
+          Transport & connectivity
+        </summary>
+        <PlaceCards items={neighbourhood.transport} />
+      </details>
     </section>
 
-    <section className="sg-section" id="transport">
-      <span className="sg-kicker">Getting around</span><h2 className="sg-title-sm" style={{ marginTop: 12 }}>Transport & connectivity</h2>
-      <PlaceCards items={neighbourhood.transport} />
-    </section>
-
-    <section className="sg-section">
-      <span className="sg-kicker">Explore more</span><h2 className="sg-title-sm" style={{ marginTop: 12 }}>Nearby Guwahati neighbourhoods</h2>
-      <div className="sg-grid sg-3" style={{ marginTop: 18 }}>
-        {otherNeighbourhoods.map((item) => <Link href={`/guwahati/${item.slug}`} key={item.slug} className="sg-card" style={{ padding: 20 }}><span className="sg-kicker">Neighbourhood</span><h3 style={{ fontSize: 22, margin: "10px 0 6px" }}>{item.name}</h3><p className="sg-muted">{item.intro}</p><b>View stays →</b></Link>)}
+    <section className="sg-section" style={{ marginTop: 22 }}>
+      <span className="sg-kicker">Explore more</span>
+      <h2 className="sg-title-sm" style={{ marginTop: 8 }}>Nearby Guwahati neighbourhoods</h2>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+        {otherNeighbourhoods.map((item) => (
+          <Link
+            href={`/guwahati/${item.slug}`}
+            key={item.slug}
+            className="sg-card"
+            style={{ padding: "9px 13px", fontSize: 13, fontWeight: 700 }}
+          >
+            {item.name} →
+          </Link>
+        ))}
       </div>
     </section>
 
-    <section className="sg-section" id="faqs">
-      <span className="sg-kicker">Plan your stay</span><h2 className="sg-title-sm" style={{ marginTop: 12 }}>FAQs about staying in {neighbourhood.name}</h2>
-      <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
-        {neighbourhood.faqs.map((faq) => <details key={faq.question} className="sg-card" style={{ padding: "18px 20px" }}><summary style={{ fontWeight: 750, cursor: "pointer" }}>{faq.question}</summary><p className="sg-muted" style={{ margin: "12px 0 0" }}>{faq.answer}</p></details>)}
+    <section className="sg-section" id="faqs" style={{ marginTop: 22 }}>
+      <span className="sg-kicker">Plan your stay</span>
+      <h2 className="sg-title-sm" style={{ marginTop: 8 }}>FAQs about {neighbourhood.name}</h2>
+      <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+        {neighbourhood.faqs.map((faq) => (
+          <details key={faq.question} className="sg-card" style={{ padding: "13px 15px" }}>
+            <summary style={{ fontWeight: 750, cursor: "pointer", fontSize: 14 }}>{faq.question}</summary>
+            <p className="sg-muted" style={{ margin: "9px 0 0", fontSize: 13, lineHeight: 1.55 }}>{faq.answer}</p>
+          </details>
+        ))}
       </div>
     </section>
   </main>;
