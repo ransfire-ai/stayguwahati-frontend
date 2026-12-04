@@ -108,8 +108,8 @@ function EditPropertyContent() {
   type RoomTypeDraft = {
     _id?: string;
     name: string;
-    units: number;
-    maxGuests: number;
+    units: string;
+    maxGuests: string;
     pricePerNight: string;
     kitchen: 'none' | 'shared' | 'private';
     description: string;
@@ -122,8 +122,8 @@ function EditPropertyContent() {
       ...current,
       {
         name: '',
-        units: 1,
-        maxGuests: 2,
+        units: '1',
+        maxGuests: '2',
         pricePerNight: '',
         kitchen: 'none',
         description: '',
@@ -219,8 +219,8 @@ function EditPropertyContent() {
             ? property.roomTypes.map((room: any) => ({
                 _id: room._id || room.id,
                 name: room.name || '',
-                units: Math.max(1, Number(room.units) || 1),
-                maxGuests: Math.max(1, Number(room.maxGuests) || 2),
+                units: String(room.units ?? 1),
+                maxGuests: String(room.maxGuests ?? 2),
                 pricePerNight:
                   room.pricePerNight !== undefined && room.pricePerNight !== null
                     ? String(room.pricePerNight)
@@ -768,10 +768,11 @@ function EditPropertyContent() {
                           <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Number of units</label>
                           <input
                             type="number"
+                            inputMode="numeric"
                             min="1"
                             max="100"
                             value={room.units}
-                            onChange={(e) => updateRoomType(index, 'units', Math.max(1, Number(e.target.value) || 1))}
+                            onChange={(e) => updateRoomType(index, 'units', e.target.value)}
                             className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
                             required
                           />
@@ -780,10 +781,11 @@ function EditPropertyContent() {
                           <label className="mb-1.5 block text-xs font-bold text-[#35544e]">Maximum guests per unit</label>
                           <input
                             type="number"
+                            inputMode="numeric"
                             min="1"
                             max="20"
                             value={room.maxGuests}
-                            onChange={(e) => updateRoomType(index, 'maxGuests', Math.max(1, Number(e.target.value) || 1))}
+                            onChange={(e) => updateRoomType(index, 'maxGuests', e.target.value)}
                             className="w-full rounded-xl border border-[#cbd7d1] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#28655c]"
                             required
                           />
