@@ -1,8 +1,17 @@
 // app/booking-confirmation/page.tsx
 'use client';
 
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+
+declare global {
+  interface Window {
+    dataLayer: any[];
+    gtag: (...args: any[]) => void;
+  }
+}
+
+const GOOGLE_ADS_CONVERSION = 'AW-18591777233/Z7tzCNHW-cUdENGDoKFF';
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -47,6 +56,7 @@ function ConfirmationContent() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const conversionSentRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,6 +140,46 @@ function ConfirmationContent() {
       cancelled = true;
     };
   }, [bookingId]);
+
+  // Count a valid booking request once. Do not count declined/cancelled requests
+  // or repeat visits to the confirmation page as additional conversions.
+  useEffect(() => {
+    if (!booking || !bookingId || conversionSentRef.current) return;
+
+    const bookingStatus = String(booking.status || 'Requested').toLowerCase();
+    const isDeclined =
+      bookingStatus === 'rejected' ||
+      bookingStatus === 'cancelled' ||
+      bookingStatus === 'canceled';
+
+    if (isDeclined) return;
+
+    const storageKey = `stayguwahati_google_ads_booking_request_${bookingId}`;
+
+    try {
+      if (window.localStorage.getItem(storageKey) === 'sent') {
+        conversionSentRef.current = true;
+        return;
+      }
+      // Set the guard before sending so React Strict Mode or a refresh cannot
+      // send the same booking conversion twice from this browser.
+      window.localStorage.setItem(storageKey, 'sent');
+    } catch {
+      // Continue with the in-memory guard if browser storage is unavailable.
+    }
+
+    conversionSentRef.current = true;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function (...args: any[]) {
+      window.dataLayer.push(args);
+    };
+
+    window.gtag('event', 'conversion', {
+      send_to: GOOGLE_ADS_CONVERSION,
+      transaction_id: bookingId,
+    });
+  }, [booking, bookingId]);
 
   const status = useMemo(
     () => String(booking?.status || 'Requested').toLowerCase(),

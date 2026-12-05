@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 
 const SITE_URL = 'https://www.stayguwahati.in';
+const GOOGLE_ADS_ID = 'AW-18591777233';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -83,7 +85,29 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Script id="google-ads-tag" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function () {
+              window.dataLayer.push(arguments);
+            };
+            window.gtag('js', new Date());
+            window.gtag('config', '${GOOGLE_ADS_ID}');
+
+            (function (d, s, id) {
+              var js = d.createElement(s);
+              var firstScript = d.getElementsByTagName(s)[0];
+              if (d.getElementById(id)) return;
+              js.async = true;
+              js.src = 'https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}';
+              js.id = id;
+              firstScript.parentNode.insertBefore(js, firstScript);
+            })(document, 'script', 'google-ads-gtag');
+          `}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }
