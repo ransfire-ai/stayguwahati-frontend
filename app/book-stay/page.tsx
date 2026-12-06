@@ -638,17 +638,17 @@ function BookingContent() {
   );
 
   return (
-    <main className="min-h-screen bg-[#f6f7f5] pb-12 text-[#173c3a]">
-      <header className="sticky top-0 z-40 border-b border-[#d8e5e3] bg-[#f6f7f5]/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <main className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f6f7f5] pb-24 text-[#173c3a] [overflow-wrap:anywhere] sm:pb-12">
+      <header className="sticky top-0 z-40 w-full border-b border-[#d8e5e3] bg-[#f6f7f5]/95 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full min-w-0 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
           <Link
             href="/"
-            className="flex items-center gap-2.5 font-black tracking-tight"
+            className="flex min-w-0 items-center gap-2 font-black tracking-tight"
           >
             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#0f706c] text-lg shadow-sm">
               🏠
             </span>
-            <span className="text-base sm:text-lg">
+            <span className="truncate text-sm sm:text-lg">
               Stay<span className="text-[#1b7772]">Guwahati</span>
             </span>
           </Link>
@@ -656,7 +656,7 @@ function BookingContent() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="inline-flex items-center gap-2 rounded-full border border-[#cfe0de] bg-white px-3.5 py-2 text-xs font-black text-[#234846]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#cfe0de] bg-white px-3 py-2 text-xs font-black text-[#234846] sm:gap-2 sm:px-3.5"
           >
             <ChevronLeft className="h-4 w-4" />
             Back
@@ -664,14 +664,14 @@ function BookingContent() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
-        <section className="overflow-hidden rounded-[28px] bg-gradient-to-br from-[#103c3a] via-[#164b48] to-[#0e2f31] px-5 py-7 text-white shadow-[0_22px_60px_rgba(18,63,61,0.16)] sm:px-8 sm:py-9">
-          <div className="max-w-3xl">
+      <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-5 sm:px-6 sm:py-10">
+        <section className="min-w-0 overflow-hidden rounded-[24px] bg-gradient-to-br from-[#103c3a] via-[#164b48] to-[#0e2f31] px-4 py-6 text-white shadow-[0_22px_60px_rgba(18,63,61,0.16)] sm:rounded-[28px] sm:px-8 sm:py-9">
+          <div className="w-full min-w-0 max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#74bdb7]/40 bg-white/5 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#a7e4de]">
               <ShieldCheck className="h-3.5 w-3.5" />
               Complete your booking
             </div>
-            <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">
+            <h1 className="mt-4 break-words text-2xl font-black tracking-tight sm:text-4xl">
               Reserve {property.title}.
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-[#c8d9d7]">
@@ -680,21 +680,21 @@ function BookingContent() {
           </div>
         </section>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_370px]">
+        <div className="mt-4 grid w-full min-w-0 grid-cols-1 gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_370px]">
           <form
             onSubmit={submitBooking}
-            className="space-y-5"
+            className="w-full min-w-0 space-y-4 sm:space-y-5"
           >
-            <section className="rounded-[24px] border border-[#d9e7e5] bg-white p-4 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:p-5">
-              <div className="flex gap-4">
+            <section className="w-full min-w-0 rounded-[20px] border border-[#d9e7e5] bg-white p-3.5 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:rounded-[24px] sm:p-5">
+              <div className="flex min-w-0 flex-col gap-3 min-[420px]:flex-row min-[420px]:gap-4">
                 {image ? (
                   <img
                     src={image}
                     alt={property.title}
-                    className="h-24 w-28 shrink-0 rounded-2xl object-cover sm:h-28 sm:w-36"
+                    className="h-40 w-full shrink-0 rounded-2xl object-cover min-[420px]:h-24 min-[420px]:w-28 sm:h-28 sm:w-36"
                   />
                 ) : (
-                  <div className="h-24 w-28 shrink-0 rounded-2xl bg-[#e9f0ef] sm:h-28 sm:w-36" />
+                  <div className="h-40 w-full shrink-0 rounded-2xl bg-[#e9f0ef] min-[420px]:h-24 min-[420px]:w-28 sm:h-28 sm:w-36" />
                 )}
 
                 <div className="min-w-0 flex-1">
@@ -723,7 +723,7 @@ function BookingContent() {
             </section>
 
             {property.roomTypes && property.roomTypes.length > 0 && (
-              <section className="rounded-[24px] border border-[#d9e7e5] bg-white p-5 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:p-6">
+              <section className="w-full min-w-0 rounded-[20px] border border-[#d9e7e5] bg-white p-4 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:rounded-[24px] sm:p-6">
                 <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1b7772]">
                   Step 1 · Choose your room
                 </p>
@@ -756,7 +756,7 @@ function BookingContent() {
               </section>
             )}
 
-            <section className="rounded-[24px] border border-[#d9e7e5] bg-white p-5 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:p-6">
+            <section className="w-full min-w-0 rounded-[20px] border border-[#d9e7e5] bg-white p-4 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:rounded-[24px] sm:p-6">
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1b7772]">
                 Step 1 · Stay details
               </p>
@@ -764,7 +764,7 @@ function BookingContent() {
                 When are you staying?
               </h2>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:mt-5 sm:grid-cols-2">
                 <label className="rounded-2xl border border-[#d6e4e2] bg-[#fbfcfb] p-4 focus-within:border-[#1b7772]">
                   <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#71817f]">
                     <CalendarDays className="h-4 w-4 text-[#1b7772]" />
@@ -776,7 +776,7 @@ function BookingContent() {
                     min={today()}
                     value={checkIn}
                     onChange={(e) => updateCheckIn(e.target.value)}
-                    className="mt-2 w-full bg-transparent text-sm font-black text-[#173c3a] outline-none"
+                    className="mt-2 block w-full min-w-0 max-w-full bg-transparent text-sm font-black text-[#173c3a] outline-none"
                   />
                 </label>
 
@@ -791,7 +791,7 @@ function BookingContent() {
                     min={checkIn || today()}
                     value={checkOut}
                     onChange={(e) => { setCheckOut(e.target.value); setDateAvailability('checking'); setAvailabilityMessage('Checking the new dates…'); }}
-                    className="mt-2 w-full bg-transparent text-sm font-black text-[#173c3a] outline-none"
+                    className="mt-2 block w-full min-w-0 max-w-full bg-transparent text-sm font-black text-[#173c3a] outline-none"
                   />
                 </label>
               </div>
@@ -799,7 +799,7 @@ function BookingContent() {
               {availabilityMessage && (
                 <div aria-live="polite" className={`mt-3 flex items-center gap-2 rounded-xl border px-3.5 py-3 text-sm font-semibold ${dateAvailability === 'unavailable' || dateAvailability === 'error' ? 'border-[#f1d2c9] bg-[#fff7f4] text-[#a74a36]' : dateAvailability === 'available' ? 'border-[#bfe3d8] bg-[#f1faf6] text-[#17654f]' : 'border-[#d6e4e2] bg-[#f7faf9] text-[#58706e]'}`}>
                   {checkingAvailability || dateAvailability === 'checking' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : dateAvailability === 'available' ? <Check className="h-4 w-4 shrink-0 stroke-[3]" /> : <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-current text-[10px]">!</span>}
-                  <span>{availabilityMessage}</span>
+                  <span className="min-w-0 break-words">{availabilityMessage}</span>
                 </div>
               )}
 
@@ -815,7 +815,7 @@ function BookingContent() {
                       Math.max(1, Number(e.target.value))
                     )
                   }
-                  className="mt-2 w-full bg-transparent text-sm font-black text-[#173c3a] outline-none"
+                  className="mt-2 block w-full min-w-0 max-w-full bg-transparent text-sm font-black text-[#173c3a] outline-none"
                 >
                   {Array.from({ length: Math.min(20, Math.max(1, Number(selectedRoomType?.maxGuests || 8))) }, (_, index) => index + 1).map(
                     (count) => (
@@ -829,7 +829,7 @@ function BookingContent() {
               </label>
             </section>
 
-            <section className="rounded-[24px] border border-[#d9e7e5] bg-white p-5 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:p-6">
+            <section className="w-full min-w-0 rounded-[20px] border border-[#d9e7e5] bg-white p-4 shadow-[0_14px_40px_rgba(18,63,61,0.06)] sm:rounded-[24px] sm:p-6">
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1b7772]">
                 Step 2 · Guest details
               </p>
@@ -837,7 +837,7 @@ function BookingContent() {
                 Who is making the booking?
               </h2>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 sm:mt-5 sm:grid-cols-2">
                 <label className="sm:col-span-2">
                   <span className="mb-1.5 flex items-center gap-2 text-xs font-bold text-[#506360]">
                     <UserRound className="h-4 w-4" />
@@ -850,7 +850,7 @@ function BookingContent() {
                       setFullName(e.target.value)
                     }
                     placeholder="Your full name"
-                    className="w-full rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-4 py-3.5 outline-none transition focus:border-[#1b7772]"
+                    className="block w-full min-w-0 max-w-full rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-3.5 py-3.5 text-base outline-none transition focus:border-[#1b7772] sm:px-4"
                   />
                 </label>
 
@@ -867,7 +867,7 @@ function BookingContent() {
                       setEmail(e.target.value)
                     }
                     placeholder="you@example.com"
-                    className="w-full rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-4 py-3.5 outline-none transition focus:border-[#1b7772]"
+                    className="block w-full min-w-0 max-w-full rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-3.5 py-3.5 text-base outline-none transition focus:border-[#1b7772] sm:px-4"
                   />
                 </label>
 
@@ -884,11 +884,11 @@ function BookingContent() {
                       setPhone(e.target.value)
                     }
                     placeholder="10-digit mobile number"
-                    className="w-full rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-4 py-3.5 outline-none transition focus:border-[#1b7772]"
+                    className="block w-full min-w-0 max-w-full rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-3.5 py-3.5 text-base outline-none transition focus:border-[#1b7772] sm:px-4"
                   />
                 </label>
 
-                <div className="sm:col-span-2 rounded-2xl border border-[#d6e4e2] bg-[#f7fbfa] p-4 sm:p-5">
+                <div className="min-w-0 rounded-2xl border border-[#d6e4e2] bg-[#f7fbfa] p-3.5 sm:col-span-2 sm:p-5">
                   <div className="flex items-start gap-3">
                     <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e4f1ee] text-[#1b7772]"><FileUp className="h-5 w-5" /></div>
                     <div>
@@ -898,7 +898,7 @@ function BookingContent() {
                   </div>
                   <label className="mt-4 block">
                     <span className="mb-1.5 block text-xs font-bold text-[#506360]">ID document type *</span>
-                    <select required value={identityDocumentType} onChange={(e) => setIdentityDocumentType(e.target.value)} className="w-full rounded-xl border border-[#d6e4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#1b7772]">
+                    <select required value={identityDocumentType} onChange={(e) => setIdentityDocumentType(e.target.value)} className="block w-full min-w-0 max-w-full rounded-xl border border-[#d6e4e2] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#1b7772] sm:px-4">
                       <option value="">Select an ID type</option>
                       <option value="driving_licence">Driving Licence</option>
                       <option value="voter_id">Voter ID</option>
@@ -909,7 +909,7 @@ function BookingContent() {
                   </label>
                   <label className="mt-3 block">
                     <span className="mb-1.5 block text-xs font-bold text-[#506360]">Upload ID document *</span>
-                    <input required type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onChange={(e) => setIdentityDocumentFile(e.target.files?.[0] || null)} className="block w-full rounded-xl border border-[#d6e4e2] bg-white p-3 text-xs text-[#506360] file:mr-3 file:rounded-lg file:border-0 file:bg-[#e4f1ee] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[#1b7772]" />
+                    <input required type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onChange={(e) => setIdentityDocumentFile(e.target.files?.[0] || null)} className="block w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-[#d6e4e2] bg-white p-2.5 text-xs text-[#506360] file:mr-2 file:max-w-[45%] file:rounded-lg file:border-0 file:bg-[#e4f1ee] file:px-2 file:py-2 file:text-xs file:font-bold file:text-[#1b7772] sm:p-3" />
                     <span className="mt-1 block text-[11px] text-[#83918f]">JPG, PNG or PDF · Maximum 5 MB · Upload a masked Aadhaar only, never an unmasked copy.</span>
                   </label>
                   {identityDocumentFile && <p className="mt-2 truncate text-xs font-semibold text-[#1b7772]">Selected: {identityDocumentFile.name}</p>}
@@ -919,7 +919,7 @@ function BookingContent() {
                   </div>
                   <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-[#506360]">
                     <input type="checkbox" required checked={identityConsent} onChange={(e) => setIdentityConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#1b7772]" />
-                    <span>I consent to StayGuwahati securely storing this document and sharing it with the authorised host solely for guest identity verification. The document is scheduled for deletion 90 days after checkout.</span>
+                    <span className="min-w-0 break-words">I consent to StayGuwahati securely storing this document and sharing it with the authorised host solely for guest identity verification. The document is scheduled for deletion 90 days after checkout.</span>
                   </label>
                 </div>
 
@@ -938,7 +938,7 @@ function BookingContent() {
                       setSpecialRequests(e.target.value)
                     }
                     placeholder="Arrival time, accessibility needs, or anything the host should know."
-                    className="w-full resize-none rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-4 py-3.5 outline-none transition focus:border-[#1b7772]"
+                    className="block w-full min-w-0 max-w-full resize-y rounded-xl border border-[#d6e4e2] bg-[#fbfcfb] px-3.5 py-3.5 text-base outline-none transition focus:border-[#1b7772] sm:px-4"
                   />
                 </label>
               </div>
@@ -993,8 +993,8 @@ function BookingContent() {
             </p>
           </form>
 
-          <aside className="h-fit lg:sticky lg:top-20">
-            <div className="overflow-hidden rounded-[26px] border border-[#cfe1de] bg-white shadow-[0_18px_48px_rgba(18,63,61,0.10)]">
+          <aside className="h-fit w-full min-w-0 lg:sticky lg:top-20">
+            <div className="w-full min-w-0 overflow-hidden rounded-[22px] border border-[#cfe1de] bg-white shadow-[0_18px_48px_rgba(18,63,61,0.10)] sm:rounded-[26px]">
               <div className="bg-[#123f3d] px-5 py-5 text-white">
                 <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#9cd9d3]">
                   Reservation summary
@@ -1004,21 +1004,21 @@ function BookingContent() {
                 </h2>
               </div>
 
-              <div className="p-5">
+              <div className="p-4 sm:p-5">
                 <div className="space-y-4 text-sm">
-                  <div className="flex justify-between gap-4">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="text-[#70807e]">
                       Price per night
                     </span>
                     <b>{money(selectedNightlyRate)}</b>
                   </div>
-                  <div className="flex justify-between gap-4">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="text-[#70807e]">
                       Nights
                     </span>
                     <b>{nights || '—'}</b>
                   </div>
-                  <div className="flex justify-between gap-4">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="text-[#70807e]">
                       Guests
                     </span>
@@ -1028,7 +1028,7 @@ function BookingContent() {
 
                 <div className="my-5 border-t border-dashed border-[#cfe0de]" />
 
-                <div className="flex items-end justify-between gap-4">
+                <div className="flex min-w-0 flex-wrap items-end justify-between gap-2">
                   <span className="text-xs font-bold text-[#748482]">
                     Estimated total
                     <br />
